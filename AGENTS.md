@@ -20,6 +20,12 @@ after finishing a development task.
    you fork or "Use this template" this repo for your own project, you're
    free to switch to Vercel, Cloudflare Pages, Netlify, or any other static
    host instead; just update this file to match whatever you actually use.
+   **Before wiring up GitHub Pages for someone else's fork**: GitHub's free
+   plan only serves Pages from a public repo, so review-run content
+   (screenshots, logs, summaries) becomes publicly visible. Confirm with the
+   user that the repo is meant to be public before adding a Pages workflow
+   — if it's reviewing private/internal work, default to Vercel (or another
+   host that supports private repos) instead.
 
 ---
 

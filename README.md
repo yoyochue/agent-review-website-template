@@ -155,6 +155,15 @@ Pages, Netlify, or any other static host — pick whichever you already use.
 For example, on Vercel: create a project, link your repo, set **Build
 Command** to `npm run build` and **Output Directory** to `dist`, then deploy.
 
+> **Before you reach for GitHub Pages specifically**: GitHub's free plan only
+> serves Pages from a **public** repository, and a public repo means the
+> review runs you commit — screenshots, logs, summaries, everything under
+> `public/reviews/runs/` — are visible to anyone. That's fine for this repo's
+> own public demo, but if you're using this template to review a private or
+> internal project, default to **Vercel** (or another host that deploys
+> private repos) instead, and only switch to GitHub Pages once you've
+> deliberately confirmed the repo is meant to be public.
+
 ### 3. Turn it into a GitHub Template
 1. Go to this repository's **Settings**.
 2. Check **Template repository**.
