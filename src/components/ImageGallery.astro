@@ -1,0 +1,134 @@
+---
+import { getRunAssetUrl } from '../utils/url';
+
+interface GalleryItem {
+  image: string;
+  caption?: string;
+}
+
+interface Props {
+  runId: string;
+  title: string;
+  images?: GalleryItem[];
+  caption?: string;
+}
+
+const { runId, title, images = [], caption } = Astro.props;
+---
+
+<div class="gallery-container card">
+  <div class="gallery-header">
+    <h4 class="gallery-title">{title}</h4>
+    <span class="gallery-count">{images.length} images</span>
+  </div>
+
+  <div class="gallery-grid">
+    {images.map((item, idx) => {
+      const url = getRunAssetUrl(runId, item.image);
+      return (
+        <div class="gallery-item">
+          <div class="gallery-img-wrapper">
+            <img
+              src={url}
+              alt={item.caption || `${title} image ${idx + 1}`}
+              class="zoomable-image"
+              loading="lazy"
+            />
+            <span class="img-number">#{idx + 1}</span>
+          </div>
+          {item.caption && <p class="item-caption">{item.caption}</p>}
+        </div>
+      );
+    })}
+  </div>
+
+  {caption && <p class="gallery-main-caption">{caption}</p>}
+</div>
+
+<style>
+  .gallery-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .gallery-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .gallery-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .gallery-count {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    background: var(--bg-muted);
+    padding: 0.15rem 0.45rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .gallery-grid {
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+  }
+
+  .gallery-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    background: var(--bg-app);
+    padding: 0.5rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .gallery-img-wrapper {
+    position: relative;
+    background: var(--bg-muted);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .gallery-img-wrapper img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .img-number {
+    position: absolute;
+    bottom: 0.35rem;
+    right: 0.35rem;
+    background: rgba(0, 0, 0, 0.7);
+    color: #ffffff;
+    font-size: 0.7rem;
+    padding: 0.1rem 0.35rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .item-caption {
+    font-size: 0.825rem;
+    color: var(--text-secondary);
+    line-height: 1.3;
+  }
+
+  .gallery-main-caption {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    border-top: 1px dashed var(--border-subtle);
+    padding-top: 0.5rem;
+  }
+</style>

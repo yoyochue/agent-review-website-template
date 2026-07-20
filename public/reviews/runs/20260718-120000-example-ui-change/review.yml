@@ -1,0 +1,64 @@
+version: 1
+
+title: "修正遠端大廳與主選單 UI (Demo)"
+status: needs_review
+
+project: voice_game
+agent: codex
+
+created_at: 2026-07-18T12:00:00+08:00
+
+git:
+  commit: 6af841b89a2b
+  branch: feature/lobby-fix
+
+summary: >
+  這是 Agent Review Template 的範例 Review Run。展示大廳連線與介面修正成果，
+  包含 Before/After 圖片比較、單張圖片、圖片畫廊、自動測試與人工確認項目。
+
+changes:
+  - 統一邀請碼與大廳連線流程
+  - 新增 Connection Generation Guard 避免過期 callback
+  - 修正離線狀態下的介面按鈕重置
+
+checks:
+  - name: Astro production build & check
+    status: passed
+    verification: command
+    evidence: logs/build.txt
+    note: Astro check & build 皆無錯誤
+
+  - name: Unit & Integration tests
+    status: passed
+    verification: automated_test
+    evidence: logs/tests.txt
+
+  - name: 實體雙機遠端連線測試
+    status: needs_human
+    verification: human
+    note: 需在兩台實體電腦上測試 Steam / Network 大廳邀請
+
+views:
+  - id: lobby
+    title: 大廳狀態提示比較
+    type: compare
+    before: images/lobby.before.svg
+    after: images/lobby.after.svg
+    caption: 左為修改前（無連線狀態提示），右為修改後（新增狀態與重置按鈕）。
+
+  - id: main-menu
+    title: 主選單介面
+    type: image
+    image: images/main-menu.svg
+    caption: Windows build 已成功進入主選單。
+
+  - id: join-flow
+    title: 加入房間操作流程
+    type: gallery
+    images:
+      - image: images/join-flow.01-code.svg
+        caption: "Step 1: 輸入房間代碼"
+      - image: images/join-flow.02-connecting.svg
+        caption: "Step 2: 顯示連線中"
+      - image: images/join-flow.03-room.svg
+        caption: "Step 3: 成功連線並載入大廳"

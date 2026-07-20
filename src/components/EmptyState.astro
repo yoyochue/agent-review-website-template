@@ -1,0 +1,50 @@
+---
+interface Props {
+  title?: string;
+  message?: string;
+}
+
+const {
+  title = 'No Review Runs Found',
+  message = 'No review runs match your criteria. Create a new review run using `npm run review:new`.'
+} = Astro.props;
+---
+
+<div class="empty-state card">
+  <div class="empty-icon">📭</div>
+  <h3 class="empty-title">{title}</h3>
+  <p class="empty-message">{message}</p>
+</div>
+
+<style>
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1.5rem;
+    text-align: center;
+    background: var(--bg-surface);
+    border: 1px dashed var(--border-default);
+    border-radius: var(--radius-md);
+  }
+
+  .empty-icon {
+    font-size: 2.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .empty-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+  }
+
+  .empty-message {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    max-width: 450px;
+    line-height: 1.5;
+  }
+</style>

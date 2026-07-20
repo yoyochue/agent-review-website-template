@@ -1,0 +1,144 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ReviewCard from '../components/ReviewCard.astro';
+import EmptyState from '../components/EmptyState.astro';
+import { getCollection } from 'astro:content';
+
+const allReviews = await getCollection('reviews');
+
+// Sort newest first by created_at or id
+const sortedReviews = allReviews.sort((a, b) => {
+  const dateA = a.data.created_at ? new Date(a.data.created_at).getTime() : 0;
+  const dateB = b.data.created_at ? new Date(b.data.created_at).getTime() : 0;
+  if (dateA !== dateB) return dateB - dateA;
+  return b.id.localeCompare(a.id);
+});
+
+// Calculate statistics
+const totalRuns = sortedReviews.length;
+const needsReviewCount = sortedReviews.filter(
+  (r) =>
+    r.data.status === 'needs_review' ||
+    (r.data.checks && r.data.checks.some((c) => c.status === 'needs_human'))
+).length;
+const passedCount = sortedReviews.filter((r) => r.data.status === 'passed').length;
+---
+
+<BaseLayout title="Dashboard">
+  <div class="dashboard-page">
+    <div class="dashboard-header">
+      <div>
+        <h1 class="page-title">Agent Review Dashboard</h1>
+        <p class="page-subtitle">Review verification runs submitted by AI coding agents.</p>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-pill">
+          <span class="stat-num">{totalRuns}</span>
+          <span class="stat-label">Total Runs</span>
+        </div>
+        <div class={`stat-pill ${needsReviewCount > 0 ? 'pill-attention' : ''}`}>
+          <span class="stat-num">{needsReviewCount}</span>
+          <span class="stat-label">Needs Review</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num">{passedCount}</span>
+          <span class="stat-label">Passed</span>
+        </div>
+      </div>
+    </div>
+
+    {sortedReviews.length === 0 ? (
+      <EmptyState />
+    ) : (
+      <div class="reviews-grid">
+        {sortedReviews.map((run) => (
+          <ReviewCard id={run.id} data={run.data} />
+        ))}
+      </div>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .dashboard-page {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .dashboard-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .page-title {
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+
+  .page-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin-top: 0.25rem;
+  }
+
+  .stats-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .stat-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 0.4rem 0.85rem;
+    min-width: 80px;
+  }
+
+  .pill-attention {
+    border-color: var(--status-needs-border);
+    background: var(--status-needs-bg);
+  }
+  .pill-attention .stat-num {
+    color: var(--status-needs-text);
+  }
+
+  .stat-num {
+    font-size: 1.2rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--text-primary);
+  }
+
+  .stat-label {
+    font-size: 0.725rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-top: 0.2rem;
+    text-transform: uppercase;
+  }
+
+  .reviews-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .reviews-grid {
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    }
+  }
+</style>

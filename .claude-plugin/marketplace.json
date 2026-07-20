@@ -1,0 +1,14 @@
+{
+  "name": "agent-review-template",
+  "owner": {
+    "name": "yoyochue"
+  },
+  "description": "Marketplace for the agent-review-template plugin: turns finished agent work into a reviewable static-site bundle.",
+  "plugins": [
+    {
+      "name": "agent-review",
+      "source": "./plugins/agent-review",
+      "description": "Adds a /agent-review:review-run skill that packages recently finished coding work into a review bundle for this repo's companion Astro review site."
+    }
+  ]
+}

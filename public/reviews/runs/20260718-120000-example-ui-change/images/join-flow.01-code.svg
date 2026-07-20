@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+  <rect width="800" height="450" fill="#0f172a" />
+  <text x="400" y="80" fill="#f59e0b" font-size="24" font-family="sans-serif" text-anchor="middle">Step 1: Enter Room Code</text>
+  <rect x="200" y="160" width="400" height="60" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+  <text x="400" y="200" fill="#f8fafc" font-size="24" font-family="monospace" letter-spacing="4" text-anchor="middle">ROOM-8829</text>
+</svg>

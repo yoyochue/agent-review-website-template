@@ -1,0 +1,104 @@
+---
+import StatusBadge from './StatusBadge.astro';
+import type { ReviewCheck } from '../schema/review';
+import { getRunAssetUrl } from '../utils/url';
+
+interface Props {
+  checks?: ReviewCheck[];
+  runId: string;
+}
+
+const { checks = [], runId } = Astro.props;
+---
+
+{checks.length === 0 ? (
+  <p class="no-checks">No automated or manual checks specified for this run.</p>
+) : (
+  <div class="checks-list">
+    {checks.map((check) => {
+      const evidenceUrl = check.evidence ? getRunAssetUrl(runId, check.evidence) : null;
+      return (
+        <div class={`check-item status-${check.status}`}>
+          <div class="check-header">
+            <div class="check-title-group">
+              <span class="check-name">{check.name}</span>
+              <StatusBadge status={check.status} type="check" size="sm" />
+              <StatusBadge status={check.verification} type="verification" size="sm" />
+            </div>
+            {check.evidence && (
+              <a href={evidenceUrl} target="_blank" rel="noopener noreferrer" class="evidence-link">
+                📄 {check.evidence}
+              </a>
+            )}
+          </div>
+          {check.note && <div class="check-note">💡 {check.note}</div>}
+        </div>
+      );
+    })}
+  </div>
+)}
+
+<style>
+  .checks-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .check-item {
+    padding: 0.85rem 1rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+  }
+
+  .check-item.status-needs_human,
+  .check-item.status-failed {
+    border-left: 4px solid var(--accent-primary);
+  }
+
+  .check-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .check-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .check-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+  }
+
+  .evidence-link {
+    font-size: 0.8rem;
+    font-family: var(--font-mono);
+    color: var(--accent-primary);
+    background: var(--bg-muted);
+    padding: 0.15rem 0.45rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .check-note {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    background: var(--bg-app);
+    padding: 0.4rem 0.6rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .no-checks {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+</style>

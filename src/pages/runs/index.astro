@@ -1,0 +1,318 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { getCollection } from 'astro:content';
+import { formatDate, formatShortCommit, getRunUrl, needsHumanReview } from '../../utils/url';
+
+const allReviews = await getCollection('reviews');
+
+// Sort newest first
+const sortedReviews = allReviews.sort((a, b) => {
+  const dateA = a.data.created_at ? new Date(a.data.created_at).getTime() : 0;
+  const dateB = b.data.created_at ? new Date(b.data.created_at).getTime() : 0;
+  if (dateA !== dateB) return dateB - dateA;
+  return b.id.localeCompare(a.id);
+});
+
+// Extract unique projects for filter dropdown
+const projects = Array.from(
+  new Set(sortedReviews.map((r) => r.data.project).filter(Boolean))
+) as string[];
+
+const statuses = [
+  'passed',
+  'warning',
+  'failed',
+  'needs_review',
+  'in_progress',
+  'superseded'
+];
+---
+
+<BaseLayout title="Run History">
+  <div class="history-page">
+    <div class="history-header">
+      <h1 class="page-title">Run History</h1>
+      <p class="page-subtitle">Complete log of all review runs. Filter by status or project.</p>
+    </div>
+
+    <!-- Client-side Filters -->
+    <div class="filters-card card">
+      <div class="filter-group">
+        <label for="filter-status" class="filter-label">Filter Status:</label>
+        <select id="filter-status" class="filter-select">
+          <option value="all">All Statuses</option>
+          {statuses.map((st) => (
+            <option value={st}>{st}</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="filter-project" class="filter-label">Filter Project:</label>
+        <select id="filter-project" class="filter-select">
+          <option value="all">All Projects</option>
+          {projects.map((proj) => (
+            <option value={proj}>{proj}</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="filter-group filter-search">
+        <label for="filter-search" class="filter-label">Search:</label>
+        <input
+          type="text"
+          id="filter-search"
+          placeholder="Search by title, ID, agent..."
+          class="filter-input"
+        />
+      </div>
+    </div>
+
+    {sortedReviews.length === 0 ? (
+      <EmptyState />
+    ) : (
+      <div class="table-wrapper card">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Run ID &amp; Title</th>
+              <th>Project</th>
+              <th>Agent</th>
+              <th>Commit</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody">
+            {sortedReviews.map((run) => {
+              const runUrl = getRunUrl(run.id);
+              const isAttention = needsHumanReview(run.data);
+              return (
+                <tr
+                  class="history-row"
+                  data-status={run.data.status}
+                  data-project={run.data.project || ''}
+                  data-search={`${run.id} ${run.data.title} ${run.data.agent || ''} ${run.data.project || ''}`.toLowerCase()}
+                >
+                  <td class="cell-status">
+                    <StatusBadge status={run.data.status} size="sm" />
+                    {isAttention && (
+                      <span class="attention-dot" title="Needs Human Review">👤</span>
+                    )}
+                  </td>
+                  <td class="cell-title">
+                    <a href={runUrl} class="run-link-title">{run.data.title}</a>
+                    <div class="run-id-sub"><code>{run.id}</code></div>
+                  </td>
+                  <td class="cell-project">
+                    {run.data.project ? <span class="tag-pill">{run.data.project}</span> : '-'}
+                  </td>
+                  <td class="cell-agent">
+                    {run.data.agent ? <span class="tag-pill">{run.data.agent}</span> : '-'}
+                  </td>
+                  <td class="cell-commit">
+                    {run.data.git?.commit ? (
+                      <code>{formatShortCommit(run.data.git.commit)}</code>
+                    ) : (
+                      '-'
+                    )}
+                  </td>
+                  <td class="cell-date">
+                    {formatDate(run.data.created_at)}
+                  </td>
+                  <td class="cell-action">
+                    <a href={runUrl} class="btn-view">View &rarr;</a>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        
+        <div id="no-filtered-results" class="no-results" style="display: none;">
+          <p>No runs match the selected filters.</p>
+        </div>
+      </div>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .history-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .page-title {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+
+  .page-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin-top: 0.25rem;
+  }
+
+  .filters-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .filter-search {
+    flex-grow: 1;
+  }
+
+  .filter-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .filter-select, .filter-input {
+    background: var(--bg-app);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    padding: 0.35rem 0.65rem;
+    font-size: 0.875rem;
+  }
+
+  .filter-input {
+    width: 100%;
+    max-width: 300px;
+  }
+
+  .table-wrapper {
+    padding: 0;
+    overflow-x: auto;
+  }
+
+  .history-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.9rem;
+  }
+
+  .history-table th {
+    background: var(--bg-muted);
+    color: var(--text-secondary);
+    font-weight: 700;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border-subtle);
+    white-space: nowrap;
+  }
+
+  .history-table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: middle;
+  }
+
+  .history-row:hover {
+    background: var(--bg-surface-hover);
+  }
+
+  .run-link-title {
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .run-id-sub {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .tag-pill {
+    background: var(--bg-muted);
+    padding: 0.15rem 0.45rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+
+  .attention-dot {
+    margin-left: 0.35rem;
+    font-size: 0.85rem;
+  }
+
+  .btn-view {
+    font-weight: 600;
+    color: var(--accent-primary);
+    font-size: 0.85rem;
+  }
+
+  .no-results {
+    padding: 2rem;
+    text-align: center;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+</style>
+
+<script>
+  function initHistoryFilters() {
+    const statusSelect = document.getElementById('filter-status') as HTMLSelectElement;
+    const projectSelect = document.getElementById('filter-project') as HTMLSelectElement;
+    const searchInput = document.getElementById('filter-search') as HTMLInputElement;
+    const tbody = document.getElementById('history-tbody');
+    const noResults = document.getElementById('no-filtered-results');
+
+    if (!tbody || !statusSelect || !projectSelect || !searchInput) return;
+
+    const rows = tbody.querySelectorAll('.history-row');
+
+    const filterTable = () => {
+      const selectedStatus = statusSelect.value;
+      const selectedProject = projectSelect.value;
+      const query = searchInput.value.toLowerCase().trim();
+
+      let visibleCount = 0;
+
+      rows.forEach((row) => {
+        const rowStatus = row.getAttribute('data-status') || '';
+        const rowProject = row.getAttribute('data-project') || '';
+        const rowSearch = row.getAttribute('data-search') || '';
+
+        const matchStatus = selectedStatus === 'all' || rowStatus === selectedStatus;
+        const matchProject = selectedProject === 'all' || rowProject === selectedProject;
+        const matchSearch = !query || rowSearch.includes(query);
+
+        if (matchStatus && matchProject && matchSearch) {
+          (row as HTMLElement).style.display = '';
+          visibleCount++;
+        } else {
+          (row as HTMLElement).style.display = 'none';
+        }
+      });
+
+      if (noResults) {
+        noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+      }
+    };
+
+    statusSelect.addEventListener('change', filterTable);
+    projectSelect.addEventListener('change', filterTable);
+    searchInput.addEventListener('input', filterTable);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initHistoryFilters);
+  } else {
+    initHistoryFilters();
+  }
+</script>

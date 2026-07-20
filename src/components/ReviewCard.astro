@@ -1,0 +1,226 @@
+---
+import StatusBadge from './StatusBadge.astro';
+import type { ReviewData } from '../schema/review';
+import { getRunUrl, getRunAssetUrl, formatDate, formatShortCommit, needsHumanReview } from '../utils/url';
+import { renderInline, escapeHtml } from '../utils/text';
+
+interface Props {
+  id: string;
+  data: ReviewData;
+}
+
+const { id, data } = Astro.props;
+
+const runUrl = getRunUrl(id);
+const requiresHuman = needsHumanReview(data);
+
+// Collapse authored newlines into a single spaced line for the clamped preview,
+// then render inline code/bold. The 3-line clamp is handled by CSS.
+const summaryPreview = renderInline(
+  escapeHtml((data.summary || '').replace(/\s*\n\s*/g, ' ').trim())
+);
+
+// Find first available thumbnail image from views
+let thumbnailUrl: string | null = null;
+if (data.views && data.views.length > 0) {
+  const firstView = data.views[0];
+  if (firstView.type === 'compare' && firstView.after) {
+    thumbnailUrl = getRunAssetUrl(id, firstView.after);
+  } else if (firstView.type === 'image' && firstView.image) {
+    thumbnailUrl = getRunAssetUrl(id, firstView.image);
+  } else if (firstView.type === 'gallery' && firstView.images && firstView.images.length > 0) {
+    thumbnailUrl = getRunAssetUrl(id, firstView.images[0].image);
+  }
+}
+
+// Checks stats
+const totalChecks = data.checks ? data.checks.length : 0;
+const passedChecks = data.checks ? data.checks.filter(c => c.status === 'passed').length : 0;
+const needsHumanChecks = data.checks ? data.checks.filter(c => c.status === 'needs_human').length : 0;
+---
+
+<div class={`review-card card ${requiresHuman ? 'card-attention' : ''}`}>
+  <div class="card-header">
+    <div class="header-top">
+      <div class="status-row">
+        <StatusBadge status={data.status} />
+        {requiresHuman && (
+          <span class="attention-badge" title="Action needed: Needs human review">
+            👤 Needs Human Review
+          </span>
+        )}
+      </div>
+      <div class="meta-row">
+        {data.project && <span class="meta-item project-tag">📁 {data.project}</span>}
+        {data.agent && <span class="meta-item agent-tag">🤖 {data.agent}</span>}
+        {data.git?.commit && (
+          <span class="meta-item commit-tag" title={`Git Commit: ${data.git.commit}`}>
+            <code>{formatShortCommit(data.git.commit)}</code>
+          </span>
+        )}
+      </div>
+    </div>
+    <h3 class="card-title">
+      <a href={runUrl}>{data.title}</a>
+    </h3>
+    <div class="card-time">{formatDate(data.created_at)} • ID: <code>{id}</code></div>
+  </div>
+
+  <div class="card-body">
+    <p class="summary-text" set:html={summaryPreview}></p>
+    
+    {thumbnailUrl && (
+      <a href={runUrl} class="thumbnail-wrapper" aria-label={`View preview for ${data.title}`}>
+        <img src={thumbnailUrl} alt="Run preview thumbnail" loading="lazy" />
+      </a>
+    )}
+  </div>
+
+  <div class="card-footer">
+    <div class="checks-summary">
+      {totalChecks > 0 ? (
+        <span class="checks-text">
+          Checks: <strong>{passedChecks}/{totalChecks} passed</strong>
+          {needsHumanChecks > 0 && <span class="checks-warning"> ({needsHumanChecks} needs human)</span>}
+        </span>
+      ) : (
+        <span class="checks-text text-muted">No checks logged</span>
+      )}
+    </div>
+
+    <a href={runUrl} class="btn-detail">
+      View Run Details &rarr;
+    </a>
+  </div>
+</div>
+
+<style>
+  .review-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    position: relative;
+  }
+
+  .card-attention {
+    border-left: 4px solid var(--accent-primary);
+  }
+
+  .header-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .status-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .attention-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--status-needs-text);
+    background: var(--status-needs-bg);
+    border: 1px solid var(--status-needs-border);
+    padding: 0.15rem 0.4rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .meta-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+
+  .meta-item {
+    background: var(--bg-muted);
+    padding: 0.15rem 0.45rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .card-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 0.25rem;
+  }
+
+  .card-title a {
+    color: var(--text-primary);
+  }
+  .card-title a:hover {
+    color: var(--accent-primary);
+  }
+
+  .card-time {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    flex-grow: 1;
+  }
+
+  .summary-text {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .thumbnail-wrapper {
+    display: block;
+    width: 100%;
+    max-height: 200px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--bg-muted);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .thumbnail-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.2s ease;
+  }
+
+  .thumbnail-wrapper:hover img {
+    transform: scale(1.02);
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 0.85rem;
+  }
+
+  .checks-text {
+    color: var(--text-secondary);
+  }
+
+  .checks-warning {
+    color: var(--status-warning-text);
+    font-weight: 600;
+  }
+
+  .btn-detail {
+    font-weight: 600;
+    color: var(--accent-primary);
+  }
+</style>

@@ -1,0 +1,359 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import CheckList from '../../components/CheckList.astro';
+import EvidenceImage from '../../components/EvidenceImage.astro';
+import ImageComparison from '../../components/ImageComparison.astro';
+import ImageGallery from '../../components/ImageGallery.astro';
+import LogViewer from '../../components/LogViewer.astro';
+import { getCollection } from 'astro:content';
+import { formatDate, getRunsUrl, needsHumanReview } from '../../utils/url';
+import { renderRichText, renderInline, escapeHtml } from '../../utils/text';
+
+export async function getStaticPaths() {
+  const reviews = await getCollection('reviews');
+  return reviews.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry }
+  }));
+}
+
+const { id } = Astro.params;
+const { entry } = Astro.props;
+const data = entry.data;
+
+const runsUrl = getRunsUrl();
+const requiresHuman = needsHumanReview(data);
+
+// Human checks
+const humanChecks = data.checks ? data.checks.filter(
+  (c) => c.status === 'needs_human' || c.verification === 'human' || c.verification === 'agent_claim'
+) : [];
+---
+
+<BaseLayout title={`${data.title} (${id})`} description={data.summary}>
+  <div class="run-detail-page">
+    <div class="navigation-breadcrumb">
+      <a href={runsUrl}>&larr; Back to History</a>
+    </div>
+
+    <!-- 1. Header & Status -->
+    <section class="detail-header card">
+      <div class="header-top">
+        <div class="badges-row">
+          <StatusBadge status={data.status} />
+          {requiresHuman && (
+            <span class="attention-badge">👤 Action Needed: Human Review</span>
+          )}
+        </div>
+        <div class="run-id-tag">Run ID: <code>{id}</code></div>
+      </div>
+
+      <h1 class="run-title">{data.title}</h1>
+
+      <!-- 2. Metadata -->
+      <div class="metadata-grid">
+        {data.project && (
+          <div class="meta-box">
+            <span class="meta-label">Project</span>
+            <span class="meta-val">📁 {data.project}</span>
+          </div>
+        )}
+        {data.agent && (
+          <div class="meta-box">
+            <span class="meta-label">Agent</span>
+            <span class="meta-val">🤖 {data.agent}</span>
+          </div>
+        )}
+        {data.created_at && (
+          <div class="meta-box">
+            <span class="meta-label">Created At</span>
+            <span class="meta-val">📅 {formatDate(data.created_at)}</span>
+          </div>
+        )}
+        {data.git?.branch && (
+          <div class="meta-box">
+            <span class="meta-label">Git Branch</span>
+            <span class="meta-val">🌿 <code>{data.git.branch}</code></span>
+          </div>
+        )}
+        {data.git?.commit && (
+          <div class="meta-box">
+            <span class="meta-label">Git Commit</span>
+            <span class="meta-val">📌 <code>{data.git.commit}</code></span>
+          </div>
+        )}
+      </div>
+    </section>
+
+    <!-- 3. Summary -->
+    <section class="section-block card">
+      <h2 class="section-heading">📝 Summary</h2>
+      <div class="summary-body rich-text" set:html={renderRichText(data.summary)} />
+    </section>
+
+    <!-- 4. Needs Human Confirmation Section -->
+    {requiresHuman && (
+      <section class="section-block card attention-section">
+        <h2 class="section-heading text-attention">👤 Items Requiring Human Confirmation</h2>
+        <p class="attention-desc">
+          The agent requested manual human verification or left items marked as <code>needs_human</code>:
+        </p>
+        
+        {humanChecks.length > 0 ? (
+          <ul class="human-checks-list">
+            {humanChecks.map((check) => (
+              <li>
+                <strong>{check.name}</strong> ({check.verification})
+                {check.note && <p class="check-note-inline">Note: {check.note}</p>}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="attention-desc">The run status is set to <strong>needs_review</strong>. Please review all visual evidence and checks below.</p>
+        )}
+      </section>
+    )}
+
+    <!-- 5. Visual Evidence -->
+    {data.views && data.views.length > 0 && (
+      <section class="section-block">
+        <h2 class="section-heading">🖼 Visual Evidence ({data.views.length})</h2>
+        <div class="views-list">
+          {data.views.map((view) => {
+            if (view.type === 'compare') {
+              return (
+                <ImageComparison
+                  runId={id}
+                  title={view.title}
+                  before={view.before}
+                  after={view.after}
+                  caption={view.caption}
+                />
+              );
+            } else if (view.type === 'image') {
+              return (
+                <EvidenceImage
+                  runId={id}
+                  title={view.title}
+                  image={view.image}
+                  caption={view.caption}
+                />
+              );
+            } else if (view.type === 'gallery') {
+              return (
+                <ImageGallery
+                  runId={id}
+                  title={view.title}
+                  images={view.images}
+                  caption={view.caption}
+                />
+              );
+            }
+            return null;
+          })}
+        </div>
+      </section>
+    )}
+
+    <!-- 6. Changes List -->
+    {data.changes && data.changes.length > 0 && (
+      <section class="section-block card">
+        <h2 class="section-heading">🛠 Changes Made</h2>
+        <ul class="changes-list rich-text">
+          {data.changes.map((change) => (
+            <li set:html={renderInline(escapeHtml(change))} />
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <!-- 7. Checks Section -->
+    <section class="section-block card">
+      <h2 class="section-heading">✅ Verification Checks</h2>
+      <CheckList checks={data.checks} runId={id} />
+    </section>
+
+    <!-- 8. Logs and Technical Info -->
+    <section class="section-block card">
+      <h2 class="section-heading">📋 Technical Logs</h2>
+      <p class="section-desc">Logs recorded during command execution or automated test verification:</p>
+      <LogViewer runId={id} />
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .run-detail-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .navigation-breadcrumb a {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+  .navigation-breadcrumb a:hover {
+    color: var(--accent-primary);
+  }
+
+  .detail-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .header-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .badges-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .attention-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--status-needs-text);
+    background: var(--status-needs-bg);
+    border: 1px solid var(--status-needs-border);
+    padding: 0.15rem 0.4rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .run-id-tag {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .run-title {
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--text-primary);
+  }
+
+  .metadata-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .meta-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .meta-label {
+    font-size: 0.725rem;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .meta-val {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .section-block {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .section-heading {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .section-desc {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-top: -0.5rem;
+  }
+
+  .summary-body {
+    font-size: 0.975rem;
+    line-height: 1.7;
+    color: var(--text-secondary);
+  }
+
+  /* Structured rendering for agent-authored text (summary + changes) */
+  .rich-text :global(p) {
+    margin: 0 0 0.85rem 0;
+  }
+  .rich-text :global(p:last-child) {
+    margin-bottom: 0;
+  }
+  .rich-text :global(ul) {
+    margin: 0 0 0.85rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .rich-text :global(ul:last-child) {
+    margin-bottom: 0;
+  }
+  .rich-text :global(strong) {
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+
+  .attention-section {
+    border-left: 4px solid var(--status-needs-border);
+    background: var(--status-needs-bg);
+  }
+
+  .text-attention {
+    color: var(--status-needs-text);
+  }
+
+  .attention-desc {
+    font-size: 0.9rem;
+    color: var(--status-needs-text);
+  }
+
+  .human-checks-list {
+    margin-left: 1.25rem;
+    font-size: 0.9rem;
+    color: var(--status-needs-text);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .check-note-inline {
+    font-size: 0.825rem;
+    opacity: 0.9;
+    margin-top: 0.15rem;
+  }
+
+  .views-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .changes-list {
+    margin-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    color: var(--text-secondary);
+    font-size: 0.925rem;
+  }
+</style>

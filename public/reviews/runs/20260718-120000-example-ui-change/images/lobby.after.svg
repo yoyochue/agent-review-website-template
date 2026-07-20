@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+  <rect width="800" height="450" fill="#121824" />
+  <rect x="50" y="50" width="700" height="350" rx="12" fill="#1e293b" stroke="#3b82f6" stroke-width="2" />
+  <text x="400" y="120" fill="#10b981" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle">[AFTER] Lobby Screen (New UI)</text>
+  <rect x="250" y="180" width="300" height="50" rx="8" fill="#2563eb" />
+  <text x="400" y="213" fill="#ffffff" font-size="18" font-family="sans-serif" text-anchor="middle">Join Lobby</text>
+  <rect x="250" y="250" width="300" height="36" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1" />
+  <text x="400" y="273" fill="#34d399" font-size="14" font-family="sans-serif" text-anchor="middle">✔ Connection Guard Active: Ready</text>
+  <text x="400" y="330" fill="#94a3b8" font-size="16" font-family="sans-serif" text-anchor="middle">Clear status hints &amp; auto-reset on timeout</text>
+</svg>

@@ -1,0 +1,143 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+
+interface Props {
+  runId: string;
+}
+
+const { runId } = Astro.props;
+
+interface LogFile {
+  name: string;
+  relativePath: string;
+  content: string;
+}
+
+const logs: LogFile[] = [];
+const logsDir = path.resolve(process.cwd(), `public/reviews/runs/${runId}/logs`);
+
+if (fs.existsSync(logsDir)) {
+  try {
+    const files = fs.readdirSync(logsDir);
+    for (const file of files) {
+      const filePath = path.join(logsDir, file);
+      const stat = fs.statSync(filePath);
+      if (stat.isFile()) {
+        const content = fs.readFileSync(filePath, 'utf-8');
+        logs.push({
+          name: file,
+          relativePath: `logs/${file}`,
+          content
+        });
+      }
+    }
+  } catch (e) {
+    // Ignore if unreadable
+  }
+}
+---
+
+<div class="log-viewer-container">
+  {logs.length === 0 ? (
+    <p class="no-logs">No log files recorded for this run.</p>
+  ) : (
+    <div class="logs-accordion">
+      {logs.map((log) => (
+        <details class="log-details card">
+          <summary class="log-summary">
+            <div class="summary-title">
+              <span class="file-icon">📄</span>
+              <strong class="file-name">{log.name}</strong>
+              <span class="file-path">({log.relativePath})</span>
+            </div>
+            <span class="expand-hint">Click to expand</span>
+          </summary>
+          <div class="log-content-wrapper">
+            <pre class="log-content"><code>{log.content}</code></pre>
+          </div>
+        </details>
+      ))}
+    </div>
+  )}
+</div>
+
+<style>
+  .log-viewer-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .logs-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .log-details {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .log-summary {
+    padding: 0.85rem 1rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-surface);
+    transition: background 0.15s ease;
+  }
+
+  .log-summary:hover {
+    background: var(--bg-surface-hover);
+  }
+
+  .summary-title {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .file-name {
+    color: var(--text-primary);
+  }
+
+  .file-path {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+
+  .expand-hint {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .log-content-wrapper {
+    background: #0d1117;
+    border-top: 1px solid var(--border-subtle);
+    padding: 1rem;
+    max-height: 400px;
+    overflow-y: auto;
+  }
+
+  .log-content {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.825rem;
+    line-height: 1.45;
+    color: #c9d1d9;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  .no-logs {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+</style>

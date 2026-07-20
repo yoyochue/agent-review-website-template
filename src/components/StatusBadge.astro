@@ -1,0 +1,106 @@
+---
+interface Props {
+  status: string;
+  type?: 'review' | 'check' | 'verification';
+  size?: 'sm' | 'md';
+}
+
+const { status, size = 'md' } = Astro.props;
+
+function getStatusDetails(statusVal: string) {
+  switch (statusVal) {
+    case 'passed':
+      return { label: 'Passed', icon: '✔', class: 'status-passed' };
+    case 'warning':
+      return { label: 'Warning', icon: '⚠', class: 'status-warning' };
+    case 'failed':
+      return { label: 'Failed', icon: '✖', class: 'status-failed' };
+    case 'needs_review':
+      return { label: 'Needs Review', icon: '🔍', class: 'status-needs' };
+    case 'needs_human':
+      return { label: 'Needs Human', icon: '👤', class: 'status-needs' };
+    case 'in_progress':
+      return { label: 'In Progress', icon: '⏳', class: 'status-progress' };
+    case 'superseded':
+      return { label: 'Superseded', icon: '↩', class: 'status-muted' };
+    case 'skipped':
+      return { label: 'Skipped', icon: '⊘', class: 'status-muted' };
+    // Verification types
+    case 'command':
+      return { label: 'Command', icon: '💻', class: 'status-progress' };
+    case 'automated_test':
+      return { label: 'Auto Test', icon: '🧪', class: 'status-passed' };
+    case 'screenshot':
+      return { label: 'Screenshot', icon: '🖼', class: 'status-needs' };
+    case 'agent_claim':
+      return { label: 'Agent Claim', icon: '🤖', class: 'status-warning' };
+    case 'human':
+      return { label: 'Human Verification', icon: '👤', class: 'status-needs' };
+    default:
+      return { label: statusVal, icon: '•', class: 'status-muted' };
+  }
+}
+
+const details = getStatusDetails(status);
+---
+
+<span class={`badge ${details.class} badge-${size}`}>
+  <span class="badge-icon" aria-hidden="true">{details.icon}</span>
+  <span class="badge-label">{details.label}</span>
+</span>
+
+<style>
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.825rem;
+    font-weight: 600;
+    line-height: 1.2;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+
+  .badge-sm {
+    padding: 0.15rem 0.4rem;
+    font-size: 0.75rem;
+  }
+
+  .status-passed {
+    background-color: var(--status-passed-bg);
+    color: var(--status-passed-text);
+    border-color: var(--status-passed-border);
+  }
+
+  .status-warning {
+    background-color: var(--status-warning-bg);
+    color: var(--status-warning-text);
+    border-color: var(--status-warning-border);
+  }
+
+  .status-failed {
+    background-color: var(--status-failed-bg);
+    color: var(--status-failed-text);
+    border-color: var(--status-failed-border);
+  }
+
+  .status-needs {
+    background-color: var(--status-needs-bg);
+    color: var(--status-needs-text);
+    border-color: var(--status-needs-border);
+  }
+
+  .status-progress {
+    background-color: var(--status-progress-bg);
+    color: var(--status-progress-text);
+    border-color: var(--status-progress-border);
+  }
+
+  .status-muted {
+    background-color: var(--status-muted-bg);
+    color: var(--status-muted-text);
+    border-color: var(--status-muted-border);
+  }
+</style>

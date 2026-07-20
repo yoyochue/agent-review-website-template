@@ -1,0 +1,416 @@
+---
+import { getRunAssetUrl } from '../utils/url';
+
+interface Props {
+  runId: string;
+  title: string;
+  before?: string;
+  after?: string;
+  caption?: string;
+  id?: string;
+}
+
+const { runId, title, before, after, caption, id = 'cmp-' + Math.random().toString(36).substring(2, 9) } = Astro.props;
+
+const beforeUrl = before ? getRunAssetUrl(runId, before) : '';
+const afterUrl = after ? getRunAssetUrl(runId, after) : '';
+---
+
+<div class="cmp-container card" id={id}>
+  <div class="cmp-header">
+    <h4 class="cmp-title">{title}</h4>
+
+    <div class="cmp-controls js-only">
+      <button type="button" class="btn-mode active" data-mode="slider" title="Drag slider view">
+        ↔ Slider
+      </button>
+      <button type="button" class="btn-mode" data-mode="side" title="Side by side view">
+        ⏸ Side-by-Side
+      </button>
+      <button type="button" class="btn-mode" data-mode="toggle" title="Quick toggle between before and after">
+        🔄 Toggle (After)
+      </button>
+    </div>
+  </div>
+
+  <!-- Fallback Side-by-Side for No-JS or Side mode -->
+  <div class="cmp-body">
+    <!-- Slider View Mode -->
+    <div class="view-slider active">
+      <div class="slider-wrapper">
+        <!-- Base image: AFTER -->
+        <img src={afterUrl} alt={`After: ${title}`} class="img-base zoomable-image" loading="lazy" />
+        <span class="badge-label label-after">AFTER</span>
+
+        <!-- Overlay image: BEFORE -->
+        <div class="img-overlay">
+          <img src={beforeUrl} alt={`Before: ${title}`} class="img-top zoomable-image" loading="lazy" />
+          <span class="badge-label label-before">BEFORE</span>
+        </div>
+
+        <!-- Slider Divider & Handle -->
+        <div class="slider-handle" aria-label="Comparison slider handle">
+          <div class="handle-line"></div>
+          <div class="handle-button">↔</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Side-by-Side Mode (No-JS Fallback) -->
+    <div class="view-side">
+      <div class="side-item">
+        <div class="badge-label label-before-inline">BEFORE</div>
+        <img src={beforeUrl} alt={`Before: ${title}`} class="side-img zoomable-image" loading="lazy" />
+      </div>
+      <div class="side-item">
+        <div class="badge-label label-after-inline">AFTER</div>
+        <img src={afterUrl} alt={`After: ${title}`} class="side-img zoomable-image" loading="lazy" />
+      </div>
+    </div>
+
+    <!-- Toggle View Mode -->
+    <div class="view-toggle">
+      <div class="toggle-wrapper">
+        <img src={afterUrl} alt={`Comparison: ${title}`} class="toggle-img zoomable-image" loading="lazy" data-before={beforeUrl} data-after={afterUrl} />
+        <span class="badge-label toggle-label">AFTER</span>
+      </div>
+    </div>
+  </div>
+
+  {caption && <p class="cmp-caption">{caption}</p>}
+</div>
+
+<style>
+  .cmp-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    --pos: 50%;
+  }
+
+  .cmp-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .cmp-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .cmp-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: var(--bg-muted);
+    padding: 0.2rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .btn-mode {
+    background: transparent;
+    border: none;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.775rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .btn-mode:hover {
+    color: var(--text-primary);
+  }
+
+  .btn-mode.active {
+    background: var(--bg-surface);
+    color: var(--accent-primary);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Default CSS Fallback without JS: display side by side */
+  .view-slider {
+    display: none;
+  }
+  .view-side {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  @media (min-width: 640px) {
+    .view-side {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .view-toggle {
+    display: none;
+  }
+
+  /* JS Active Modes */
+  .js-active .view-slider.active {
+    display: block;
+  }
+  .js-active .view-side.active {
+    display: grid;
+  }
+  .js-active .view-toggle.active {
+    display: block;
+  }
+  .js-active .view-side:not(.active) {
+    display: none;
+  }
+
+  /* Slider Layout */
+  .slider-wrapper {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-muted);
+    user-select: none;
+    touch-action: pan-y;
+  }
+
+  .img-base {
+    width: 100%;
+    display: block;
+    max-height: 600px;
+    object-fit: contain;
+  }
+
+  .img-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+  }
+
+  .img-top {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .slider-handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--pos);
+    width: 2px;
+    transform: translateX(-50%);
+    cursor: ew-resize;
+    z-index: 10;
+  }
+
+  .handle-line {
+    width: 2px;
+    height: 100%;
+    background: #ffffff;
+    box-shadow: 0 0 5px rgba(0,0,0,0.5);
+  }
+
+  .handle-button {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 32px;
+    height: 32px;
+    background: var(--accent-primary);
+    color: #ffffff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: bold;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+
+  /* Badges */
+  .badge-label {
+    position: absolute;
+    top: 0.5rem;
+    padding: 0.2rem 0.5rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    border-radius: var(--radius-sm);
+    z-index: 5;
+    letter-spacing: 0.05em;
+  }
+
+  .label-before, .label-before-inline {
+    left: 0.5rem;
+    background: rgba(239, 68, 68, 0.9);
+    color: #ffffff;
+  }
+
+  .label-after, .label-after-inline {
+    right: 0.5rem;
+    background: rgba(16, 185, 129, 0.9);
+    color: #ffffff;
+  }
+
+  .label-before-inline, .label-after-inline {
+    position: relative;
+    top: 0;
+    display: inline-block;
+    margin-bottom: 0.35rem;
+  }
+
+  .side-item {
+    background: var(--bg-muted);
+    border-radius: var(--radius-md);
+    padding: 0.5rem;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .side-img, .toggle-img {
+    width: 100%;
+    max-height: 500px;
+    object-fit: contain;
+    border-radius: var(--radius-sm);
+  }
+
+  .toggle-wrapper {
+    position: relative;
+    background: var(--bg-muted);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    overflow: hidden;
+  }
+
+  .toggle-label {
+    right: 0.5rem;
+  }
+
+  .cmp-caption {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+</style>
+
+<script>
+  function initComparisons() {
+    const cmpContainers = document.querySelectorAll('.cmp-container');
+    
+    cmpContainers.forEach((container) => {
+      container.classList.add('js-active');
+
+      const buttons = container.querySelectorAll('.btn-mode');
+      const viewSlider = container.querySelector('.view-slider');
+      const viewSide = container.querySelector('.view-side');
+      const viewToggle = container.querySelector('.view-toggle');
+      const sliderWrapper = container.querySelector('.slider-wrapper') as HTMLElement;
+      const toggleImg = container.querySelector('.toggle-img') as HTMLImageElement;
+      const toggleLabel = container.querySelector('.toggle-label') as HTMLElement;
+
+      let currentMode = 'slider';
+
+      // Switch modes
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.getAttribute('data-mode') || 'slider';
+          currentMode = mode;
+
+          buttons.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          viewSlider?.classList.toggle('active', mode === 'slider');
+          viewSide?.classList.toggle('active', mode === 'side');
+          viewToggle?.classList.toggle('active', mode === 'toggle');
+        });
+      });
+
+      // Slider Dragging Logic
+      if (sliderWrapper) {
+        let isDragging = false;
+
+        const updatePos = (clientX: number) => {
+          const rect = sliderWrapper.getBoundingClientRect();
+          let x = clientX - rect.left;
+          if (x < 0) x = 0;
+          if (x > rect.width) x = rect.width;
+          const pct = (x / rect.width) * 100;
+          (container as HTMLElement).style.setProperty('--pos', `${pct}%`);
+        };
+
+        const onStart = (e: MouseEvent | TouchEvent) => {
+          isDragging = true;
+          const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
+          updatePos(clientX);
+        };
+
+        const onMove = (e: MouseEvent | TouchEvent) => {
+          if (!isDragging) return;
+          const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
+          updatePos(clientX);
+        };
+
+        const onEnd = () => {
+          isDragging = false;
+        };
+
+        sliderWrapper.addEventListener('mousedown', onStart);
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onEnd);
+
+        sliderWrapper.addEventListener('touchstart', onStart, { passive: true });
+        window.addEventListener('touchmove', onMove, { passive: true });
+        window.addEventListener('touchend', onEnd);
+      }
+
+      // Toggle Image logic
+      if (toggleImg && toggleLabel) {
+        let showingBefore = false;
+
+        const toggleState = () => {
+          showingBefore = !showingBefore;
+          const beforeSrc = toggleImg.getAttribute('data-before') || '';
+          const afterSrc = toggleImg.getAttribute('data-after') || '';
+
+          if (showingBefore) {
+            toggleImg.src = beforeSrc;
+            toggleLabel.textContent = 'BEFORE';
+            toggleLabel.className = 'badge-label label-before toggle-label';
+          } else {
+            toggleImg.src = afterSrc;
+            toggleLabel.textContent = 'AFTER';
+            toggleLabel.className = 'badge-label label-after toggle-label';
+          }
+
+          const btnToggle = container.querySelector('.btn-mode[data-mode="toggle"]');
+          if (btnToggle) {
+            btnToggle.textContent = showingBefore ? '🔄 Toggle (Before)' : '🔄 Toggle (After)';
+          }
+        };
+
+        toggleImg.addEventListener('click', toggleState);
+
+        const btnToggle = container.querySelector('.btn-mode[data-mode="toggle"]');
+        btnToggle?.addEventListener('click', () => {
+          if (currentMode === 'toggle') {
+            toggleState();
+          }
+        });
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initComparisons);
+  } else {
+    initComparisons();
+  }
+</script>

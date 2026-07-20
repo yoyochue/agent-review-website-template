@@ -1,0 +1,83 @@
+---
+import { getRunAssetUrl } from '../utils/url';
+
+interface Props {
+  runId: string;
+  title: string;
+  image?: string;
+  caption?: string;
+}
+
+const { runId, title, image, caption } = Astro.props;
+const imageUrl = image ? getRunAssetUrl(runId, image) : '';
+---
+
+<div class="evidence-image-container card">
+  {title && <h4 class="evidence-title">{title}</h4>}
+  
+  {imageUrl ? (
+    <div class="image-wrapper">
+      <img
+        src={imageUrl}
+        alt={caption || title}
+        loading="lazy"
+        class="zoomable-image"
+        data-fullsrc={imageUrl}
+      />
+    </div>
+  ) : (
+    <div class="missing-image">Image path missing</div>
+  )}
+
+  {caption && <p class="image-caption">{caption}</p>}
+</div>
+
+<style>
+  .evidence-image-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .evidence-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .image-wrapper {
+    position: relative;
+    background: var(--bg-muted);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+
+  .zoomable-image {
+    width: 100%;
+    display: block;
+    object-fit: contain;
+    max-height: 600px;
+    transition: opacity 0.2s ease;
+  }
+
+  .zoomable-image:hover {
+    opacity: 0.95;
+  }
+
+  .image-caption {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+
+  .missing-image {
+    padding: 2rem;
+    text-align: center;
+    background: var(--bg-muted);
+    color: var(--text-muted);
+    border-radius: var(--radius-md);
+    font-style: italic;
+  }
+</style>

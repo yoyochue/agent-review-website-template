@@ -1,0 +1,231 @@
+---
+import '../styles/global.css';
+import { getAssetUrl, getRunsUrl } from '../utils/url';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'Static review runner dashboard for AI coding agents and human reviewers.' } = Astro.props;
+
+const homeUrl = getAssetUrl('');
+const runsUrl = getRunsUrl();
+---
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href={getAssetUrl('favicon.svg')} />
+    <meta name="generator" content={Astro.generator} />
+    
+    <title>{title} | Agent Review</title>
+    <meta name="description" content={description} />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-container">
+        <a href={homeUrl} class="brand-link">
+          <span class="brand-icon">⚡</span>
+          <span class="brand-name">Agent Review</span>
+        </a>
+
+        <nav class="site-nav">
+          <a href={homeUrl} class="nav-link">Dashboard</a>
+          <a href={runsUrl} class="nav-link">Run History</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="site-main container">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-container">
+        <p>Agent Review Template • Pure Static Astro Dashboard</p>
+      </div>
+    </footer>
+
+    <!-- Global Image Lightbox Modal -->
+    <div id="image-lightbox" class="lightbox-modal" aria-hidden="true" role="dialog">
+      <div class="lightbox-content">
+        <button id="lightbox-close" class="lightbox-close" aria-label="Close image zoom">&times;</button>
+        <img id="lightbox-img" src="" alt="Enlarged review evidence" />
+        <p id="lightbox-caption" class="lightbox-caption"></p>
+      </div>
+    </div>
+
+    <style>
+      .site-header {
+        background-color: var(--bg-surface);
+        border-bottom: 1px solid var(--border-subtle);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .header-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 0.85rem;
+        padding-bottom: 0.85rem;
+      }
+
+      .brand-link {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 700;
+        font-size: 1.15rem;
+        color: var(--text-primary);
+        text-decoration: none;
+      }
+      .brand-link:hover {
+        text-decoration: none;
+        color: var(--accent-primary);
+      }
+
+      .site-nav {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+      }
+
+      .nav-link {
+        color: var(--text-secondary);
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+      .nav-link:hover {
+        color: var(--accent-primary);
+        text-decoration: none;
+      }
+
+      .site-main {
+        min-height: calc(100vh - 140px);
+      }
+
+      .site-footer {
+        border-top: 1px solid var(--border-subtle);
+        background: var(--bg-surface);
+        padding: 1.5rem 0;
+        margin-top: 3rem;
+      }
+
+      .footer-container {
+        text-align: center;
+        font-size: 0.825rem;
+        color: var(--text-muted);
+      }
+
+      /* Lightbox Modal */
+      .lightbox-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        background: rgba(0, 0, 0, 0.85);
+        backdrop-filter: blur(4px);
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+      }
+
+      .lightbox-modal.active {
+        display: flex;
+      }
+
+      .lightbox-content {
+        position: relative;
+        max-width: 95vw;
+        max-height: 95vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .lightbox-close {
+        position: absolute;
+        top: -2.5rem;
+        right: 0;
+        background: transparent;
+        border: none;
+        color: #ffffff;
+        font-size: 2rem;
+        cursor: pointer;
+        line-height: 1;
+      }
+
+      .lightbox-content img {
+        max-width: 90vw;
+        max-height: 80vh;
+        object-fit: contain;
+        border-radius: var(--radius-md);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      }
+
+      .lightbox-caption {
+        margin-top: 0.75rem;
+        color: #f8fafc;
+        font-size: 0.9rem;
+        text-align: center;
+      }
+    </style>
+
+    <script>
+      function initGlobalLightbox() {
+        const modal = document.getElementById('image-lightbox');
+        const modalImg = document.getElementById('lightbox-img') as HTMLImageElement;
+        const modalCaption = document.getElementById('lightbox-caption');
+        const closeBtn = document.getElementById('lightbox-close');
+
+        if (!modal || !modalImg || !modalCaption || !closeBtn) return;
+
+        const openLightbox = (src: string, alt: string) => {
+          modalImg.src = src;
+          modalCaption.textContent = alt || '';
+          modal.classList.add('active');
+          modal.setAttribute('aria-hidden', 'false');
+        };
+
+        const closeLightbox = () => {
+          modal.classList.remove('active');
+          modal.setAttribute('aria-hidden', 'true');
+          modalImg.src = '';
+        };
+
+        document.addEventListener('click', (e) => {
+          const target = e.target as HTMLElement;
+          if (target && target.classList.contains('zoomable-image')) {
+            const imgEl = target as HTMLImageElement;
+            const fullSrc = imgEl.getAttribute('data-fullsrc') || imgEl.src;
+            openLightbox(fullSrc, imgEl.alt);
+          }
+        });
+
+        closeBtn.addEventListener('click', closeLightbox);
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) {
+            closeLightbox();
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && modal.classList.contains('active')) {
+            closeLightbox();
+          }
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initGlobalLightbox);
+      } else {
+        initGlobalLightbox();
+      }
+    </script>
+  </body>
+</html>
