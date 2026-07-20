@@ -1,59 +1,74 @@
 # AGENTS.md — Agent Operating Instructions
 
-未來 Claude、Codex 或其他 AI Coding Agent 在完成程式碼開發任務後，請嚴格遵守以下工作流程。
+Claude, Codex, or any other AI coding agent must follow this workflow strictly
+after finishing a development task.
 
 ---
 
-## 🚫 核心原則
+## 🚫 Core rules
 
-1. **不得修改網站 UI 或 Astro 程式碼**（除非任務本身的目標就是維護/更新 `agent-review-template` 本身）。
-2. **不得冒充測試結果**：無自動測試支援的項目，不得標示為 `verification: automated_test`，必須如實標示為 `needs_human` 或 `agent_claim` / `human`。
-3. **路徑限制**：所有圖片與 log 檔案必須放在該 Review Run 資料夾內，不得使用 `../` 路徑穿透。
-4. **只使用 Vercel 部署**：此 Repository 已連接 Vercel。Agent 只需 commit 並 push；不得建立或恢復 GitHub Pages workflow，也不得加入 `deploy-pages`、`upload-pages-artifact` 或 `pages: write`。
+1. **Never modify the site's UI or Astro code** (unless the task itself is to
+   maintain/update `agent-review-template` itself).
+2. **Never fake verification results**: anything without real automated-test
+   coverage must not be marked `verification: automated_test` — mark it
+   honestly as `needs_human`, `agent_claim`, or `human`.
+3. **Path restriction**: all images and log files must live inside their own
+   review-run folder. Never use `../` to escape it.
+4. **Vercel deployment only**: this repository is already connected to
+   Vercel. An agent only needs to commit and push — never create or restore
+   a GitHub Pages workflow, and never add `deploy-pages`,
+   `upload-pages-artifact`, or `pages: write`.
 
 ---
 
-## 🚀 最短操作流程
+## 🚀 Shortest workflow
 
-### 步驟 1：建立新的 Review Run Bundle
+### Step 1: Scaffold a new review-run bundle
 
-執行 npm 腳本建立 run 目錄結構：
+Run the npm script to create the run directory structure:
 
 ```bash
-npm run review:new -- "簡短說明任務內容"
+npm run review:new -- "short description of the task"
 ```
 
-這會在 `public/reviews/runs/` 下自動建立符合格式的目錄：
-`YYYYMMDD-HHMMSS-description`，包含 `images/`、`logs/`、`attachments/` 與 `review.yml`。
+This creates a folder under `public/reviews/runs/` following the format
+`YYYYMMDD-HHMMSS-description`, containing `images/`, `logs/`,
+`attachments/`, and `review.yml`.
 
-### 步驟 2：放妥截圖與 Logs
+### Step 2: Drop in screenshots and logs
 
-- 將 Before / After 比較圖片放入 `images/`（例如 `lobby.before.webp` 與 `lobby.after.webp`）。
-- 將單張或畫廊截圖放入 `images/`。
-- 將建置或測試 log 輸出寫入 `logs/`（例如 `logs/build.txt` 或 `logs/tests.txt`）。
+- Put Before/After comparison images into `images/` (e.g. `lobby.before.webp`
+  and `lobby.after.webp`).
+- Put single screenshots or gallery images into `images/`.
+- Put build or test log output into `logs/` (e.g. `logs/build.txt` or
+  `logs/tests.txt`).
 
-### 步驟 3：編輯 `review.yml`
+### Step 3: Edit `review.yml`
 
-開啟 `public/reviews/runs/<run-id>/review.yml` 並完成填寫：
-- **title**：任務簡短標題。若包含冒號 `:`，請使用雙引號括起。
-- **status**：`needs_review` | `passed` | `warning` | `failed` | `in_progress` | `superseded`
-- **summary**：簡短說明做了什麼。
-- **changes**：變更項目列表。
-- **checks**：驗證項目（包含 status 與 verification 方式）。無法自動驗證的項目請設為 `status: needs_human`。
-- **views**：介面比較或截圖展示（支援 `compare`, `image`, `gallery`）。
+Open `public/reviews/runs/<run-id>/review.yml` and fill it in:
+- **title**: short task title. If it contains a colon `:`, wrap it in double
+  quotes.
+- **status**: `needs_review` | `passed` | `warning` | `failed` |
+  `in_progress` | `superseded`
+- **summary**: a short explanation of what was done.
+- **changes**: a list of the changes made.
+- **checks**: verification entries (status + verification method). Anything
+  that can't be verified automatically must be `status: needs_human`.
+- **views**: UI comparisons or screenshots (supports `compare`, `image`,
+  `gallery`).
 
-### 步驟 4：執行驗證與 Build
+### Step 4: Validate and build
 
-在提交 commit 前，務必執行：
+Before committing, always run:
 
 ```bash
 npm run review:validate
 npm run build
 ```
 
-### 步驟 5：Git Commit & Push
+### Step 5: Git commit & push
 
-確認 validation 與 build 均通過後，提交 Review bundle：
+Once validation and the build both pass, commit the review bundle:
 
 ```bash
 git add public/reviews/runs/<run-id>
@@ -63,9 +78,9 @@ git push
 
 ---
 
-## 🛠 本地開發伺服器管理
+## 🛠 Local dev server
 
-當需要預覽時：
+When you need a live preview:
 
 ```bash
 npm run dev

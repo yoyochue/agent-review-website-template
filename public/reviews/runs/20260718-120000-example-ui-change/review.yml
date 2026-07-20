@@ -1,9 +1,9 @@
 version: 1
 
-title: "修正遠端大廳與主選單 UI (Demo)"
+title: "Fix remote lobby and main menu UI (Demo)"
 status: needs_review
 
-project: voice_game
+project: demo-project
 agent: codex
 
 created_at: 2026-07-18T12:00:00+08:00
@@ -13,52 +13,54 @@ git:
   branch: feature/lobby-fix
 
 summary: >
-  這是 Agent Review Template 的範例 Review Run。展示大廳連線與介面修正成果，
-  包含 Before/After 圖片比較、單張圖片、圖片畫廊、自動測試與人工確認項目。
+  This is a sample review run for Agent Review Template. It demonstrates a
+  lobby connection and UI fix, including a Before/After image comparison, a
+  single image, an image gallery, automated tests, and a human-verification
+  item.
 
 changes:
-  - 統一邀請碼與大廳連線流程
-  - 新增 Connection Generation Guard 避免過期 callback
-  - 修正離線狀態下的介面按鈕重置
+  - Unified the invite-code and lobby connection flow
+  - Added a connection generation guard to avoid stale callbacks
+  - Fixed the UI button reset when offline
 
 checks:
   - name: Astro production build & check
     status: passed
     verification: command
     evidence: logs/build.txt
-    note: Astro check & build 皆無錯誤
+    note: astro check and build both reported zero errors
 
   - name: Unit & Integration tests
     status: passed
     verification: automated_test
     evidence: logs/tests.txt
 
-  - name: 實體雙機遠端連線測試
+  - name: Two-machine remote connection test
     status: needs_human
     verification: human
-    note: 需在兩台實體電腦上測試 Steam / Network 大廳邀請
+    note: Needs two physical machines to test the Steam / network lobby invite
 
 views:
   - id: lobby
-    title: 大廳狀態提示比較
+    title: Lobby status indicator comparison
     type: compare
     before: images/lobby.before.svg
     after: images/lobby.after.svg
-    caption: 左為修改前（無連線狀態提示），右為修改後（新增狀態與重置按鈕）。
+    caption: Left is before the fix (no connection status indicator); right is after (added status indicator and reset button).
 
   - id: main-menu
-    title: 主選單介面
+    title: Main menu UI
     type: image
     image: images/main-menu.svg
-    caption: Windows build 已成功進入主選單。
+    caption: The Windows build now reaches the main menu successfully.
 
   - id: join-flow
-    title: 加入房間操作流程
+    title: Join-room flow
     type: gallery
     images:
       - image: images/join-flow.01-code.svg
-        caption: "Step 1: 輸入房間代碼"
+        caption: "Step 1: enter the room code"
       - image: images/join-flow.02-connecting.svg
-        caption: "Step 2: 顯示連線中"
+        caption: "Step 2: connecting status shown"
       - image: images/join-flow.03-room.svg
-        caption: "Step 3: 成功連線並載入大廳"
+        caption: "Step 3: successfully connected and lobby loaded"

@@ -1,6 +1,6 @@
 version: 1
 
-title: "3D 大廳圓沙發區黑塊 + 花盆／扶手缺碰撞修復"
+title: "3D hub lounge floating black cube + missing planter/handrail collision fix"
 status: passed
 
 project: voice_game
@@ -13,68 +13,82 @@ git:
   branch: "main"
 
 summary: >
-  使用者驗收完 ON AIR 門口修復後，接著回報「中間地板、圓沙發區似乎地板有點
-  凹陷下去」以及「一些遊戲欄杆或花盆沒有碰撞箱」。主 Claude 先做了初步偵察
-  （比對沙發區地板視覺網格與手刻碰撞高度、找出可能缺碰撞的花盆/扶手候選
-  物件），整包連同偵察筆記交給 codex（effort=high）處理到底。
+  After the user accepted the ON AIR doorway fix, they reported that "the
+  floor in the middle, around the round couch area, looks like it's sunk in
+  a bit" and that "some of the railings or planters don't have collision."
+  The lead agent did initial recon (comparing the lounge floor's visual mesh
+  against the hand-authored collision height, and identifying planter/
+  handrail objects that were likely missing collision), then handed the
+  whole package plus recon notes to codex (effort=high) to resolve fully.
 
-  結果「地板凹陷」其實不是地板網格或碰撞高度的問題（兩者其實只差 0.02
-  公尺，算接近）：真兇是 `Hall_OnAirDoorSeam` 這個殘留節點，在 Blender 裡
-  設了 `hide_render=True` 想隱藏，但這個專案的 glTF 匯出流程本來就不可靠
-  遵守這個旗標（已知踩坑），加上它的 transform 不知何時被重置回原點+單位
-  立方體，於是變成一顆卡在世界原點（剛好是圓沙發區正中央）的 2×2×2 黑色
-  立方體，蓋住地毯圖案，看起來像地板塌陷。已直接刪除該節點（不再依賴
-  hide_render）並重新匯出。
+  The "sunken floor" turned out not to be a mesh/collision-height mismatch
+  at all (the two were only 0.02m apart, close enough): the real culprit was
+  a leftover node, `Hall_OnAirDoorSeam`, which had `hide_render=True` set in
+  Blender to hide it — but this project's glTF export pipeline has never
+  reliably honored that flag (a known gotcha), and at some point its
+  transform got reset back to the origin as a unit cube. The result was a
+  2×2×2 black cube stuck at the world origin (which happens to be dead
+  center of the round lounge), covering the carpet pattern and reading as a
+  sunken floor. The node was deleted outright (no longer relying on
+  hide_render) and the scene re-exported.
 
-  花盆/桌子/大廳扶手則是真的缺碰撞：Blender 端本來就有對應的 `-colonly`
-  碰撞代理，但 HubWorld.gd 的 `_strip_imported_collision()` 會無條件把所有
-  匯入的碰撞代理清掉（原因是這類 concave trimesh 對攝影機 SpringArm3D 不
-  可靠），而手刻碰撞白名單只認得沙發/長椅/柱子，花盆和扶手從頭到尾沒有
-  補上替代碰撞，導致玩家可以直接穿過去。已用便宜的 box/cylinder 基本形狀
-  補上，並用相機可穿透層避免又引發攝影機貼臉問題。
+  The planters/tables/hall handrails, on the other hand, really were missing
+  collision: Blender already had matching `-colonly` collision proxies for
+  them, but `HubWorld.gd`'s `_strip_imported_collision()` unconditionally
+  strips every imported collision proxy (because this class of concave
+  trimesh is unreliable against the camera's SpringArm3D), and the
+  hand-authored collision allowlist only recognized couches/benches/pillars.
+  Planters and handrails never got a replacement collider, so players could
+  just walk through them. Fixed with cheap box/cylinder primitives, placed
+  on the camera-passthrough layer to avoid re-triggering the camera-clipping
+  issue from the ON AIR doorway fix.
 
 changes:
-  - "刪除殘留節點 Hall_OnAirDoorSeam（曾靠不可靠的 hide_render 隱藏，實際會被匯出成卡在世界原點的黑色立方體），重新 export hub_lobby.glb"
-  - "HubWorld.gd 新增手刻碰撞：大廳東/西花盆（圓柱）、攝影棚壁龕花盆／側桌／器材架、商店唱盤桌（方塊），以及大廳一圈金色扶手 D_Hall_PipeRing（45 段方塊，南側留通道缺口）"
-  - "新增碰撞物件全部使用 HubPlayer.CAMERA_PASSTHROUGH_LAYER，擋玩家但不擋跟拍攝影機的 SpringArm3D，避免重演 ON AIR 門口那次攝影機貼臉問題"
+  - "Deleted the leftover node Hall_OnAirDoorSeam (previously hidden via the unreliable hide_render, but actually exported as a black cube stuck at the world origin), re-exported hub_lobby.glb"
+  - "Added hand-authored collision in HubWorld.gd: hub east/west planters (cylinder), studio niche planters/side tables/equipment racks, shop turntable table (box), and the hub's ring of gold handrails D_Hall_PipeRing (45 box segments, with a gap left on the south side for the passage)"
+  - "All newly added collision objects use HubPlayer.CAMERA_PASSTHROUGH_LAYER, blocking the player but not the SpringArm3D follow camera, to avoid repeating the camera-clipping issue from the ON AIR doorway"
 
 checks:
-  - name: 定位「地板凹陷」真因
+  - name: Root-caused the "sunken floor" report
     status: passed
     verification: command
-    note: "比對 Lounge_PitFloor 視覺網格高度(-0.47)與 HubWorld.gd 手刻碰撞圓柱頂面(-0.45)，兩者接近，排除地板/碰撞不匹配；實際在 Blender 裡找到卡在原點的殘留 Hall_OnAirDoorSeam 節點才是黑塊成因"
+    note: "Compared Lounge_PitFloor's visual mesh height (-0.47) against HubWorld.gd's hand-authored collision cylinder top (-0.45) — close enough to rule out a floor/collision mismatch. Found the real cause in Blender: a leftover Hall_OnAirDoorSeam node stuck at the origin was the actual black-cube culprit"
 
-  - name: 新增碰撞可實際擋住玩家
+  - name: New collision actually blocks the player
     status: passed
     verification: command
-    note: "一次性 headless 測試以玩家 capsule 實際驗證確實會撞到東/西花盆與扶手其中一段（HallHandrail_06），驗證完即移除診斷腳本"
+    note: "A one-off headless test with the player's capsule confirmed it actually collides with the east/west planters and one handrail segment (HallHandrail_06); the diagnostic script was removed after verification"
 
-  - name: 未誤動不相關 Blender Scene
+  - name: No unintended edits to unrelated Blender scene content
     status: passed
     verification: command
-    note: "存檔前後核對不相關的 \"Scene\"：126 個物件與 transform 雜湊完全一致"
+    note: "Diffed the unrelated \"Scene\" before/after saving: all 126 objects and their transform hashes matched exactly"
 
-  - name: Godot 實機重新載入後的視覺確認
+  - name: Visual confirmation after reloading in the real Godot build
     status: passed
     verification: screenshot
     evidence: images/lounge_pit.after.png
-    note: "用本機本地顯示器 DISPLAY=:1（非 SSH 轉發）重新渲染 40 張截圖，黑塊消失、地毯完整；花盆/扶手位置正常，未見碰撞箱穿模或明顯稜角外露；重新確認 ON AIR 門口修復沒有被這次改動弄壞"
+    note: "Re-rendered 40 screenshots using the machine's own local display (DISPLAY=:1, not an SSH-forwarded one); the black cube is gone and the carpet is intact; planters/handrails look correctly positioned with no visible collider clipping or hard edges; also reconfirmed the ON AIR doorway fix wasn't broken by this change"
 
 views:
   - id: lounge-pit-cube
-    title: "圓沙發區中央（黑塊修復前後）"
+    title: "Center of the round lounge (before/after the black-cube fix)"
     type: compare
     before: images/lounge_pit.before.png
     after: images/lounge_pit.after.png
     caption: >
-      Before 可以看到一顆不明的純黑無材質方塊卡在圓形地毯正中央，把地毯圖案
-      遮住一半，容易被誤認為地板塌陷/破洞；After 為刪除殘留節點後的實際
-      Godot 遊戲截圖，地毯完整可見，沙發區高度維持原本設計的下沉式交誼區。
+      Before: an unidentified, unlit black cube sits stuck in the middle of
+      the round carpet, covering half of the pattern — easy to mistake for a
+      sunken/broken floor. After: an actual in-game Godot screenshot taken
+      after deleting the leftover node — the carpet is fully visible, and
+      the lounge retains its originally designed sunken-seating height.
 
   - id: hall-collision-check
-    title: "大廳花盆／扶手（新增碰撞後視覺確認）"
+    title: "Hub planters/handrails (visual confirmation after adding collision)"
     type: image
     image: images/hall_collision_check.png
     caption: >
-      新增碰撞的花盆與金色扶手在畫面上位置正常，看不出碰撞箱造成的穿模或
-      稜角外露；實際碰撞行為已用玩家 capsule headless 測試驗證。
+      The newly collision-enabled planters and gold handrails look correctly
+      positioned on screen, with no visible clipping or hard edges from the
+      collider shapes; the actual collision behavior was verified with a
+      headless player-capsule test.

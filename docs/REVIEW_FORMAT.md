@@ -1,12 +1,13 @@
 # Agent Review Format Specification
 
-本文檔完整記錄 `agent-review-template` 的資料結構規範、Zod Schema、路徑規則與 YAML 範例。
+This document is the full reference for `agent-review-template`'s data
+structure, Zod schema, path rules, and YAML examples.
 
 ---
 
-## 📁 資料夾架構
+## 📁 Folder structure
 
-所有 Review Bundles 存放於：
+All review bundles live under:
 
 ```text
 public/
@@ -24,15 +25,15 @@ public/
             └── attachments/
 ```
 
-### Run ID 命名規範
+### Run ID naming convention
 
-`<run-id>` 格式為：
+`<run-id>` follows this format:
 
 ```text
 YYYYMMDD-HHMMSS-short-description
 ```
 
-例如：
+Example:
 
 ```text
 20260718-143025-fix-remote-lobby
@@ -40,71 +41,82 @@ YYYYMMDD-HHMMSS-short-description
 
 ---
 
-## 📋 review.yml 欄位與 Enum 規範
+## 📋 review.yml fields and enums
 
-### 1. Status Enums
+### 1. Status enums
 
 - **Review status** (`status`):
-  - `passed`: 變更完成且驗證全數通過
-  - `warning`: 變更完成，但有次要注意事項
-  - `failed`: 驗證失敗
-  - `needs_review`: 變更完成，等待審閱者或人工確認
-  - `in_progress`: 進行中
-  - `superseded`: 此 run 已被後續 run 取代
+  - `passed`: the change is complete and every verification passed
+  - `warning`: the change is complete, but has minor caveats
+  - `failed`: verification failed
+  - `needs_review`: the change is complete, awaiting a reviewer or human
+    confirmation
+  - `in_progress`: work in progress
+  - `superseded`: this run has been replaced by a later run
 
 - **Check status** (`checks[].status`):
-  - `passed`: 該項驗證成功
-  - `warning`: 該項驗證有警告
-  - `failed`: 該項驗證失敗
-  - `needs_human`: 需要人工親自確認
-  - `skipped`: 跳過驗證
+  - `passed`: this verification succeeded
+  - `warning`: this verification has a warning
+  - `failed`: this verification failed
+  - `needs_human`: requires manual human confirmation
+  - `skipped`: verification was skipped
 
 - **Verification type** (`checks[].verification`):
-  - `command`: 透過 CLI 指令驗證 (如 `npm run build`)
-  - `automated_test`: 自動化單元/整合測試
-  - `screenshot`: 截圖比對
-  - `agent_claim`: Agent 自行主張 (未經自動測試)
-  - `human`: 人工實機操作測試
+  - `command`: verified via a CLI command (e.g. `npm run build`)
+  - `automated_test`: automated unit/integration tests
+  - `screenshot`: verified by comparing screenshots
+  - `agent_claim`: the agent's own claim (not backed by automated testing)
+  - `human`: verified by a human operating the real app
 
 - **View type** (`views[].type`):
-  - `image`: 單張截圖
-  - `compare`: Before / After 兩張圖片比較
-  - `gallery`: 多張圖片畫廊展示
+  - `image`: a single screenshot
+  - `compare`: a Before/After image comparison
+  - `gallery`: a multi-image gallery
 
 ---
 
-### 2. Summary / Changes 的排版語法（Markdown-lite）
+### 2. Summary / Changes formatting (Markdown-lite)
 
-`summary` 與 `changes[]` 內的文字會經過輕量渲染，讓報告更好讀。渲染前一律做 HTML 逃逸，所以放心貼入任何符號都不會破版：
+Text inside `summary` and `changes[]` goes through a lightweight renderer to
+make reports easier to read. Everything is HTML-escaped before rendering, so
+any characters you paste in are safe and won't break the layout:
 
-- **段落**：空一行分段，會渲染成獨立段落（`summary` 建議善用，不要寫成一整片文字牆）。
-- **換行**：段落內單一換行會保留成 `<br>`。
-- **項目清單**：以 `- ` 或 `* ` 開頭的連續行會渲染成 bullet list。
-- **行內程式碼**：用反引號包住專有名詞或變數名稱，例如 `` `GameManager.on_ko()` ``，會渲染成程式碼標記，且過長時會自動換行、不會撐破排版。
-- **粗體**：`**重點**` 會渲染成粗體。
+- **Paragraphs**: a blank line starts a new paragraph (use this in `summary`
+  — don't write it as a single wall of text).
+- **Line breaks**: a single newline inside a paragraph is kept as `<br>`.
+- **Bullet lists**: consecutive lines starting with `- ` or `* ` render as a
+  bullet list.
+- **Inline code**: wrap identifiers or variable names in backticks, e.g.
+  `` `GameManager.on_ko()` `` — this renders as an inline code chip that
+  wraps instead of breaking the layout when it's long.
+- **Bold**: `**emphasis**` renders as bold text.
 
-範例（推薦寫法）：
+Example (recommended style):
 
 ```yaml
 summary: |
-  真人測試回報第一張地圖毒圈只有 3/10：被推卻卡住、掉落無回饋。
+  Playtesting reported the first map's shrinking zone scoring only 3/10:
+  players got pushed but stuck, and falls gave no feedback.
 
-  逐行讀碼定位到多個確診根因並修復：
+  Read through the code line by line, found several confirmed root causes,
+  and fixed them:
 
-  - `GameFeel.on_ko()` 移除 host-only 守衛
-  - `ShrinkingZone` 推力加入 `up_bias`
-  - 新增 **exposure timer** 保底傷害
+  - Removed the host-only guard in `GameFeel.on_ko()`
+  - Added `up_bias` to `ShrinkingZone`'s push force
+  - Added an **exposure timer** as a damage floor
 ```
 
-> 提示：YAML `|` 會保留換行（適合分段/清單）；`>` 會把換行摺疊成空白（適合單一段落）。想要分段清單就用 `|`。
+> Tip: YAML `|` preserves newlines (good for paragraphs/lists); `>` folds
+> newlines into spaces (good for a single paragraph). Use `|` when you want
+> paragraphs or lists.
 
 ---
 
-## 🖼 圖片路徑規則
+## 🖼 Image path rules
 
-YAML 內的圖片路徑皆相對於該 `<run-id>` 資料夾。
+Image paths in the YAML are always relative to that `<run-id>` folder.
 
-例如：
+Example:
 
 ```yaml
 views:
@@ -114,7 +126,8 @@ views:
     after: images/lobby.after.webp
 ```
 
-網站在 rendering 時會透過 URL Helper 自動結合環境變數 `BASE_PATH` 展開為：
+At render time, the site's URL helper combines this with the `BASE_PATH`
+environment variable to produce:
 
 ```text
 <BASE_PATH>/reviews/runs/<run-id>/images/lobby.before.webp
@@ -122,12 +135,12 @@ views:
 
 ---
 
-## 📝 review.yml 完整範例
+## 📝 Full review.yml example
 
 ```yaml
 version: 1
 
-title: "修正遠端大廳連線與 Steam API 呼叫"
+title: "Fix remote lobby connection and Steam API calls"
 status: needs_review
 
 project: voice_game
@@ -140,13 +153,14 @@ git:
   branch: feature/lobby-fix
 
 summary: >
-  統一邀請與代碼加入流程，並加入 connection generation guard，
-  避免舊 callback 修改新的連線狀態。
+  Unified the invite and room-code join flow, and added a connection
+  generation guard to prevent stale callbacks from mutating a newer
+  connection's state.
 
 changes:
-  - 統一邀請和代碼加入流程
-  - 加入 connection generation guard
-  - 修正中途離開時的狀態清理
+  - Unified the invite and room-code join flow
+  - Added a connection generation guard
+  - Fixed state cleanup when leaving mid-connection
 
 checks:
   - name: Astro production build
@@ -154,33 +168,33 @@ checks:
     verification: command
     evidence: logs/build.txt
 
-  - name: 遠端 Steam 加入
+  - name: Remote Steam join
     status: needs_human
     verification: human
-    note: 仍需要第二台實體電腦測試 Steam P2P 邀請
+    note: Still needs a second physical machine to test the Steam P2P invite
 
 views:
   - id: lobby
-    title: 大廳畫面
+    title: Lobby screen
     type: compare
     before: images/lobby.before.webp
     after: images/lobby.after.webp
-    caption: 新版加入連線狀態提示，失敗後按鈕會恢復。
+    caption: The new version shows a connection status indicator, and the button resets on failure.
 
   - id: main-menu
-    title: 主選單
+    title: Main menu
     type: image
     image: images/main-menu.webp
-    caption: Windows build 已成功進入主選單。
+    caption: The Windows build now reaches the main menu successfully.
 
   - id: join-flow
-    title: 加入房間流程
+    title: Join-room flow
     type: gallery
     images:
       - image: images/join-flow.01-code.webp
-        caption: "Step 1: 輸入房間代碼"
+        caption: "Step 1: enter the room code"
       - image: images/join-flow.02-connecting.webp
-        caption: "Step 2: 顯示連線狀態"
+        caption: "Step 2: connecting status shown"
       - image: images/join-flow.03-room.webp
-        caption: "Step 3: 成功進入房間"
+        caption: "Step 3: successfully joined the room"
 ```
