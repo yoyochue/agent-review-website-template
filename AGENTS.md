@@ -84,6 +84,28 @@ git commit -m "docs(review): add review run <run-id>"
 git push
 ```
 
+### Step 6 (optional): Notify the user when the site updates
+
+Not required, but if the user has asked to be pinged when a review run goes
+live, send one notification **after the push succeeds** (once the deploy
+workflow has had a chance to pick it up) — not one per intermediate step.
+
+If your agent framework has its own notification/messaging tool, use that.
+Otherwise, [ntfy.sh](https://ntfy.sh) works with a single `curl` and no
+account:
+
+```bash
+curl -d "Review run published: <run-id>" ntfy.sh/<your-private-topic>
+```
+
+**Security note**: an ntfy topic is not private by default — anyone who
+knows (or guesses) the topic name can read your messages and subscribe to
+future ones. Never use a short/guessable topic name like `updates` or your
+project name. Generate a long random one instead (e.g.
+`your-project-` + a random 8+ character suffix), or self-host ntfy for
+real privacy. Never commit your actual topic name to a public repo — treat
+it like a password.
+
 ---
 
 ## 🛠 Local dev server

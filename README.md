@@ -59,6 +59,13 @@ screenshots/logs, validate, build, and commit — the same steps described in
 [AGENTS.md](AGENTS.md), just triggered by one sentence instead of five manual
 commands.
 
+> **Not using Claude Code?** The plugin/marketplace mechanism above is
+> Claude Code-specific, but nothing else here is. [AGENTS.md](AGENTS.md) is a
+> plain instructions file that other agents — Codex CLI, Cursor, etc. — pick
+> up automatically when working in this repo, with the same full workflow.
+> There's just no slash command or auto-trigger layer on top; the agent
+> needs to know (or be told) to follow it.
+
 ---
 
 ## ✨ Features
@@ -134,6 +141,9 @@ npm run build
 git add public/reviews/runs/<run-id>
 git commit -m "docs(review): add review run <run-id>"
 git push
+
+# 5. (optional) notify when it's live — see AGENTS.md for the how-to and a
+#    security note on picking a private topic name if you use ntfy.sh
 ```
 
 ---

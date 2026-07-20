@@ -153,7 +153,17 @@ git push
 Confirm with the user before pushing unless they've already authorized it for
 this repo.
 
-## Step 6 — report back
+## Step 6 (optional) — notify on publish
+
+Only if the user has asked to be notified when a run goes live. Send **one**
+notification after the push succeeds, not one per step. If your framework has
+its own notification tool, use that; otherwise `curl -d "..."
+ntfy.sh/<their-private-topic>` works with no account. Never invent or reuse a
+topic name yourself — ask the user for theirs, and warn them that an ntfy
+topic is only as private as its name (long/random, not committed anywhere
+public) if they don't already have one.
+
+## Step 7 — report back
 
 Tell the user: the run id/title, the deployed URL if it can be worked out
 (check `astro.config.mjs` in `$SITE_REPO` for `site`/`base`, cross-referenced
