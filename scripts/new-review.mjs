@@ -65,7 +65,7 @@ const yamlContent = `version: 1
 title: "${rawTitle.replace(/"/g, '\\"')}"
 status: needs_review
 
-project: voice_game
+project: your-project
 agent: codex
 
 created_at: "${isoNow}"
@@ -75,11 +75,11 @@ git:
   branch: "${git.branch}"
 
 summary: >
-  請在此填寫本次 Task 的簡短摘要。
+  Write a short summary of this task here.
 
 changes:
-  - 新增主要功能與邏輯
-  - 修正潛在問題
+  - Added the main feature/logic
+  - Fixed a potential issue
 
 checks:
   - name: Build & Check
@@ -87,18 +87,18 @@ checks:
     verification: command
     evidence: logs/build.txt
 
-  - name: 人工驗證
+  - name: Human verification
     status: needs_human
     verification: human
-    note: 說明需要人工驗證的部分
+    note: Describe what still needs manual/human verification
 
 views:
   - id: main-screen
-    title: 主要畫面對比
+    title: Main screen comparison
     type: compare
     before: images/main.before.webp
     after: images/main.after.webp
-    caption: 介面變更前後對比說明
+    caption: Describe what changed between before and after
 `;
 
 fs.writeFileSync(path.join(runDir, 'review.yml'), yamlContent, 'utf-8');

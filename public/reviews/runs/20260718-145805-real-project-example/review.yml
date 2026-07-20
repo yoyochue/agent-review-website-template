@@ -3,7 +3,7 @@ version: 1
 title: "3D hub lounge floating black cube + missing planter/handrail collision fix"
 status: passed
 
-project: voice_game
+project: demo-project
 agent: codex
 
 created_at: "2026-07-18T14:58:05+08:00"

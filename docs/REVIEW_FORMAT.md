@@ -143,7 +143,7 @@ version: 1
 title: "Fix remote lobby connection and Steam API calls"
 status: needs_review
 
-project: voice_game
+project: your-project
 agent: codex
 
 created_at: "2026-07-18T14:30:25+08:00"
