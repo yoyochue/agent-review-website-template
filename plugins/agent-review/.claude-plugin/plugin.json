@@ -1,7 +1,7 @@
 {
   "name": "agent-review",
   "description": "Package recently finished agent work into a review-run bundle on this repo's Astro review site (public/reviews/runs/), then commit and push.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": {
     "name": "yoyochue"
   },
