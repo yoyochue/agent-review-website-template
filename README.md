@@ -15,10 +15,10 @@ dashboard and detail page for it at build time.
 
 ## 🔌 Install as a Claude Code skill (one-line install)
 
-This repo is itself a Claude Code plugin marketplace. Once installed, your
-Claude Code gets a `/agent-review:review-run` skill — finish a task, say one
-sentence, and it produces a review page:
+This repo is itself a Claude Code plugin marketplace. Install it once, and
+your Claude Code gains a `review-run` skill for producing review pages.
 
+**Install:**
 ```
 /plugin marketplace add yoyochue/agent-review-website-template
 /plugin install agent-review@agent-review-template
@@ -26,11 +26,30 @@ sentence, and it produces a review page:
 
 You can also test it locally before pushing anything, straight from a folder
 path:
-
 ```
 /plugin marketplace add ./agent-review-website-template
 /plugin install agent-review@agent-review-template
 ```
+
+**Use it — two ways:**
+
+1. **Explicit slash command.** After finishing a task, run:
+   ```
+   /agent-review:review-run
+   ```
+   (format is `/<plugin-name>:<skill-name>`).
+
+2. **Just ask in plain language.** Claude Code matches what you say against
+   the installed skill's description and can trigger it on its own — for
+   example "publish what I just fixed to the review site" is enough; you
+   don't have to remember the exact command.
+
+Either way, Claude then walks through the flow in
+[`plugins/agent-review/skills/review-run/SKILL.md`](plugins/agent-review/skills/review-run/SKILL.md):
+scaffold a run with `review:new`, fill in `review.yml`, drop in
+screenshots/logs, validate, build, and commit — the same steps described in
+[AGENTS.md](AGENTS.md), just triggered by one sentence instead of five manual
+commands.
 
 ---
 
