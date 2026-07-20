@@ -8,7 +8,11 @@
 coding agent's finished work into a reviewable "review run" bundle — before/after
 comparisons, image galleries, log viewers, and human-verification markers.
 
-![Dashboard preview](.github/assets/dashboard-preview.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/dashboard-preview-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/dashboard-preview-light.png">
+  <img alt="Dashboard preview" src=".github/assets/dashboard-preview-light.png">
+</picture>
 
 After an AI coding agent (Claude, Codex, or anything else) finishes a task, it
 never touches the site's own code. It just runs a command to scaffold a review

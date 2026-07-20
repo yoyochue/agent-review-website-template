@@ -7,7 +7,11 @@
  *
  * Supported (Markdown-lite, intentionally minimal):
  *   - Paragraphs        : blank line separates <p> blocks
- *   - Soft line breaks  : single newline inside a block becomes <br>
+ *   - Soft line breaks  : a single newline inside a paragraph folds to a
+ *                         space, like CommonMark — so hand-wrapping a long
+ *                         sentence across multiple source lines (very
+ *                         normal when authoring YAML) reflows naturally
+ *                         instead of forcing a line break at the wrap width
  *   - Bullet lists      : lines starting with "- " or "* " become <ul><li>
  *   - Inline code        : `token` becomes <code>token</code>
  *   - Bold               : **text** becomes <strong>text</strong>
@@ -73,9 +77,7 @@ export function renderRichText(input?: string | null): string {
         return `<ul>${html}</ul>`;
       }
 
-      const paragraph = lines
-        .map((l) => renderInline(escapeHtml(l)))
-        .join('<br>');
+      const paragraph = renderInline(escapeHtml(lines.join(' ')));
       return `<p>${paragraph}</p>`;
     })
     .filter(Boolean)
