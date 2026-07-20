@@ -2,6 +2,8 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+**[Live demo →](https://yoyochue.github.io/agent-review-website-template/)**
+
 `agent-review-template` is a static **Astro** site template for turning an AI
 coding agent's finished work into a reviewable "review run" bundle — before/after
 comparisons, image galleries, log viewers, and human-verification markers.
@@ -132,22 +134,28 @@ git push
 
 ## 🌐 Deployment
 
-### 1. Deploy on Vercel
+### 1. This repo's own demo: GitHub Pages
 
-This project builds to a plain static output (`output: "static"`), so no Node
-server adapter is needed on Vercel.
+This repo deploys itself to GitHub Pages automatically via
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) on every push
+to `main` — that's what powers the [live demo](https://yoyochue.github.io/agent-review-website-template/)
+linked above. To turn this on for your own fork:
 
-1. Create a new Vercel project and link this GitHub repository.
-2. Build settings:
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-3. Click **Deploy**.
+1. Go to **Settings → Pages**.
+2. Under **Build and deployment → Source**, select **GitHub Actions**.
+3. Push to `main` — the workflow builds and deploys `dist/` for you. No
+   further config needed; it derives the site URL and base path from the
+   repository name automatically.
 
-> This repository deliberately does not include a GitHub Pages workflow. Do
-> not add `deploy-pages`, `upload-pages-artifact`, or `pages: write`; pushing
-> to `main` deploys automatically through the existing Vercel integration.
+### 2. Using this as a template for your own project
 
-### 2. Turn it into a GitHub Template
+Since this project builds to a plain static output (`output: "static"`,
+no server adapter needed), it deploys equally well on Vercel, Cloudflare
+Pages, Netlify, or any other static host — pick whichever you already use.
+For example, on Vercel: create a project, link your repo, set **Build
+Command** to `npm run build` and **Output Directory** to `dist`, then deploy.
+
+### 3. Turn it into a GitHub Template
 1. Go to this repository's **Settings**.
 2. Check **Template repository**.
 3. Anyone can now click **Use this template** to spin up their own agent

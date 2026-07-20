@@ -14,10 +14,12 @@ after finishing a development task.
    honestly as `needs_human`, `agent_claim`, or `human`.
 3. **Path restriction**: all images and log files must live inside their own
    review-run folder. Never use `../` to escape it.
-4. **Vercel deployment only**: this repository is already connected to
-   Vercel. An agent only needs to commit and push — never create or restore
-   a GitHub Pages workflow, and never add `deploy-pages`,
-   `upload-pages-artifact`, or `pages: write`.
+4. **Deploys via GitHub Pages**: this repository deploys automatically
+   through `.github/workflows/deploy.yml` on every push to `main`. An agent
+   only needs to commit and push — never remove or bypass that workflow. If
+   you fork or "Use this template" this repo for your own project, you're
+   free to switch to Vercel, Cloudflare Pages, Netlify, or any other static
+   host instead; just update this file to match whatever you actually use.
 
 ---
 
