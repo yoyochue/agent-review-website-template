@@ -54,13 +54,23 @@ export function renderRichText(input?: string | null): string {
       const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
       if (lines.length === 0) return '';
 
-      const isList = lines.every((l) => /^[-*]\s+/.test(l));
-      if (isList) {
-        const items = lines
-          .map((l) => l.replace(/^[-*]\s+/, ''))
+      // A block is a list if its first line starts a bullet. Lines after a
+      // bullet that don't themselves start a new bullet are soft-wrapped
+      // continuations of the previous item (agents commonly wrap long
+      // bullet text across multiple source lines).
+      if (/^[-*]\s+/.test(lines[0])) {
+        const items: string[] = [];
+        for (const line of lines) {
+          if (/^[-*]\s+/.test(line)) {
+            items.push(line.replace(/^[-*]\s+/, ''));
+          } else if (items.length > 0) {
+            items[items.length - 1] += ` ${line}`;
+          }
+        }
+        const html = items
           .map((l) => `<li>${renderInline(escapeHtml(l))}</li>`)
           .join('');
-        return `<ul>${items}</ul>`;
+        return `<ul>${html}</ul>`;
       }
 
       const paragraph = lines
