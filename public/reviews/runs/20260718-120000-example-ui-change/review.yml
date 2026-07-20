@@ -12,11 +12,20 @@ git:
   commit: 6af841b89a2b
   branch: feature/lobby-fix
 
-summary: >
-  This is a sample review run for Agent Review Template. It demonstrates a
-  lobby connection and UI fix, including a Before/After image comparison, a
-  single image, an image gallery, automated tests, and a human-verification
-  item.
+summary: |
+  This is a sample review run for Agent Review Template. It's a fake lobby
+  connection and UI fix used to demonstrate what the site can render:
+
+  - A `compare` view (Before/After lobby status indicator)
+  - A single `image` view (main menu)
+  - A `gallery` view (multi-step join flow)
+  - An `automated_test` check and a `needs_human` check side by side
+
+  This paragraph, and the bullet list above it, are also demonstrating the
+  **summary formatting** every review run gets: blank lines start new
+  paragraphs, `- ` renders as a bullet list, and backticks like
+  `verification: human` render as inline code chips instead of breaking the
+  layout.
 
 changes:
   - Unified the invite-code and lobby connection flow
