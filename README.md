@@ -2,95 +2,108 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-`agent-review-template` 是一個以 **Astro** 為基礎的純靜態「Agent 工作成果審閱網站 Template」。
+`agent-review-template` is a static **Astro** site template for turning an AI
+coding agent's finished work into a reviewable "review run" bundle — before/after
+comparisons, image galleries, log viewers, and human-verification markers.
 
-當 AI Coding Agent（如 Claude、Codex 或其他 Agent）完成任務後，不需要修改任何網站程式碼，只需透過 command 建立 review run 目錄、放入圖片與記錄，網站會在 Build Time 自動渲染出響應式的 Dashboard 與審閱頁面。
+After an AI coding agent (Claude, Codex, or anything else) finishes a task, it
+never touches the site's own code. It just runs a command to scaffold a review
+run folder, drops in screenshots and logs, and the site renders a responsive
+dashboard and detail page for it at build time.
 
 ---
 
-## 🔌 裝成 Claude Code Skill（一行指令安裝）
+## 🔌 Install as a Claude Code skill (one-line install)
 
-這個 repo 本身就是一個 Claude Code plugin marketplace。裝好之後你的 Claude Code
-會多一個 `/agent-review:review-run` 技能，任務做完一句話就能自動產出審閱頁：
+This repo is itself a Claude Code plugin marketplace. Once installed, your
+Claude Code gets a `/agent-review:review-run` skill — finish a task, say one
+sentence, and it produces a review page:
 
 ```
-/plugin marketplace add yoyochue/agent-review-template
+/plugin marketplace add yoyochue/agent-review-website-template
 /plugin install agent-review@agent-review-template
 ```
 
-也可以先在本機不推上 GitHub、直接用資料夾路徑測試：
+You can also test it locally before pushing anything, straight from a folder
+path:
 
 ```
-/plugin marketplace add ./agent-review-template
+/plugin marketplace add ./agent-review-website-template
 /plugin install agent-review@agent-review-template
 ```
 
 ---
 
-## ✨ 專案特點
+## ✨ Features
 
-- **純靜態輸出 (Static SSG)**：無資料庫、無伺服器、無 SSR、無登入系統。
-- **無 UI 框架依賴**：基於原生 Astro、TypeScript (Strict Mode)、CSS Variables 與少量 Vanilla JS。
-- **強型別 Schema 驗證**：在 Build Time 使用 Zod 嚴格驗證 `review.yml` 與檔案結構。
-- **Vercel 部署**：連接 GitHub Repository 後，由 Vercel 發布 Static Output (`dist/`)；本專案不使用 GitHub Pages。
-- **完整視覺對比組件**：提供 Before / After 並排、拖曳 Slider、按鈕 Toggle 與圖片畫廊。
-- **手機優先與開關 JS 相容**：即便關閉 JavaScript，仍可正常閱讀 Before/After 並排圖片與 Log 內容。
+- **Static output only**: no database, no server, no SSR, no login system.
+- **No UI framework lock-in**: plain Astro, strict-mode TypeScript, CSS
+  variables, and a little vanilla JS.
+- **Strongly-typed schema validation**: `review.yml` and the run folder
+  structure are validated with Zod at build time.
+- **Deploys on Vercel**: connect the GitHub repository and Vercel serves the
+  static output (`dist/`); this project does not use GitHub Pages.
+- **Full comparison components**: Before/After side-by-side, a draggable
+  slider, a toggle button, and image galleries.
+- **Mobile-first and JS-optional**: Before/After images and log content stay
+  readable even with JavaScript disabled.
 
 ---
 
-## 🚀 快速開始
+## 🚀 Quick start
 
-### 1. 本地開發
+### 1. Local development
 
 ```bash
-# 安裝依賴
+# Install dependencies
 npm install
 
-# 啟動開發伺服器 (http://localhost:4321)
+# Start the dev server (http://localhost:4321)
 npm run dev
 ```
 
-### 2. 建立第一個 Review Run
+### 2. Create your first review run
 
 ```bash
-npm run review:new -- "修正遠端大廳連線"
+npm run review:new -- "fix remote lobby connection"
 ```
 
-此指令會在 `public/reviews/runs/` 下建立如 `20260718-143025-fix-remote-lobby/` 的資料夾結構。
+This scaffolds a folder like `public/reviews/runs/20260718-143025-fix-remote-lobby/`.
 
-### 3. 加入圖片與 YAML 內容
+### 3. Add images and fill in the YAML
 
-1. 將截圖放入該 Run 資料夾的 `images/`。
-2. 將 Log 檔放入 `logs/`。
-3. 編輯該 Run 資料夾中的 `review.yml`（參考 [docs/REVIEW_FORMAT.md](docs/REVIEW_FORMAT.md)）。
+1. Drop screenshots into that run's `images/` folder.
+2. Drop log output into `logs/`.
+3. Edit that run's `review.yml` (see [docs/REVIEW_FORMAT.md](docs/REVIEW_FORMAT.md)
+   for the full schema).
 
-### 4. 驗證與 Build
+### 4. Validate and build
 
 ```bash
-# 驗證 Review Bundle 格式與圖片路徑
+# Validate the review bundle structure and image paths
 npm run review:validate
 
-# TypeScript 檢查與 Static Build
+# TypeScript check + static build
 npm run build
 ```
 
 ---
 
-## 📦 Agent 最短操作流程 (Agent Workflow)
+## 📦 Agent workflow (shortest path)
 
-詳見 [AGENTS.md](AGENTS.md)。
+Full details in [AGENTS.md](AGENTS.md).
 
 ```bash
-# 1. 建立 run
+# 1. Scaffold a run
 npm run review:new -- "Feature description"
 
-# 2. 放入圖片至 public/reviews/runs/<run-id>/images/ 並且編輯 review.yml
+# 2. Drop images into public/reviews/runs/<run-id>/images/ and edit review.yml
 
-# 3. 執行驗證與建置
+# 3. Validate and build
 npm run review:validate
 npm run build
 
-# 4. Commit & Push
+# 4. Commit & push
 git add public/reviews/runs/<run-id>
 git commit -m "docs(review): add review run <run-id>"
 git push
@@ -98,31 +111,40 @@ git push
 
 ---
 
-## 🌐 部署說明
+## 🌐 Deployment
 
-### 1. 連接 Vercel 部署
+### 1. Deploy on Vercel
 
-本專案採用純靜態輸出（Output: `static`），不需要在 Vercel 設定任何 Node Server Adapter。
+This project builds to a plain static output (`output: "static"`), so no Node
+server adapter is needed on Vercel.
 
-1. 在 Vercel 新增專案並連結 GitHub Repository。
-2. 系統設定：
+1. Create a new Vercel project and link this GitHub repository.
+2. Build settings:
    - **Build Command**: `npm run build`
    - **Output Directory**: `dist`
-3. 點擊 **Deploy** 即可完成發布。
+3. Click **Deploy**.
 
-> 此 Repository 刻意不包含 GitHub Pages workflow。請勿新增 `deploy-pages`、
-> `upload-pages-artifact` 或 `pages: write`；push 至 `main` 後由既有 Vercel 整合自動部署。
+> This repository deliberately does not include a GitHub Pages workflow. Do
+> not add `deploy-pages`, `upload-pages-artifact`, or `pages: write`; pushing
+> to `main` deploys automatically through the existing Vercel integration.
 
-### 2. 設定為 GitHub Template
-
-1. 前往您在 GitHub 上的 repository 頁面。
-2. 點擊 **Settings** (設定)。
-3. 勾選 **Template repository** (範本儲存庫)。
-4. 未來其他專案即可點擊 `Use this template` 直接建立獨立的 Agent 審閱網站！
+### 2. Turn it into a GitHub Template
+1. Go to this repository's **Settings**.
+2. Check **Template repository**.
+3. Anyone can now click **Use this template** to spin up their own agent
+   review site.
 
 ---
 
-## 📚 檔案規格與文件
+## 📚 Reference docs
 
-- **[AGENTS.md](AGENTS.md)**：Agent 專用操作規範與原則。
-- **[docs/REVIEW_FORMAT.md](docs/REVIEW_FORMAT.md)**：`review.yml` 完整 Schema、Enum 與範例。
+- **[AGENTS.md](AGENTS.md)**: operating rules and workflow for AI agents
+  using this repo.
+- **[docs/REVIEW_FORMAT.md](docs/REVIEW_FORMAT.md)**: full `review.yml`
+  schema, enums, and examples.
+
+---
+
+## License
+
+[MIT](LICENSE)
