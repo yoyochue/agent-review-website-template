@@ -3,19 +3,23 @@ version: 1
 title: Comparison toggle in image preview
 status: needs_review
 
-project: your-project
+project: agent-review-template
 agent: codex
 
 created_at: "2026-07-22T06:30:45.039Z"
 
 git:
-  commit: "88ac942"
+  commit: "b0a02f4"
   branch: "main"
 
-summary: >
+summary: |
   Comparison images now open the normal enlarged preview when clicked, while
   dedicated controls can switch between before and after both inline and in
   the enlarged preview.
+
+  Try the interactive comparison below: use `Toggle` to switch in place, or
+  click either image to enlarge it and use `Show before` / `Show after` inside
+  the preview.
 
 changes:
   - Kept image clicks dedicated to opening the enlarged preview
@@ -33,3 +37,11 @@ checks:
     status: needs_human
     verification: human
     note: Confirm pointer interaction and responsive presentation in a browser.
+
+views:
+  - id: comparison-toggle-demo
+    title: Interactive comparison toggle demo
+    type: compare
+    before: images/toggle-demo.before.svg
+    after: images/toggle-demo.after.svg
+    caption: Use Toggle for an inline switch, or click the image and switch Before/After inside the enlarged preview.
