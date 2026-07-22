@@ -1,0 +1,35 @@
+version: 1
+
+title: Comparison toggle in image preview
+status: needs_review
+
+project: your-project
+agent: codex
+
+created_at: "2026-07-22T06:30:45.039Z"
+
+git:
+  commit: "88ac942"
+  branch: "main"
+
+summary: >
+  Comparison images now open the normal enlarged preview when clicked, while
+  dedicated controls can switch between before and after both inline and in
+  the enlarged preview.
+
+changes:
+  - Kept image clicks dedicated to opening the enlarged preview
+  - Added before/after metadata to every comparison image presentation
+  - Added a comparison-only toggle control inside the global image preview
+  - Preserved the existing inline toggle control for switching in place
+
+checks:
+  - name: Build & Check
+    status: passed
+    verification: command
+    evidence: logs/build.txt
+
+  - name: Human verification
+    status: needs_human
+    verification: human
+    note: Confirm pointer interaction and responsive presentation in a browser.

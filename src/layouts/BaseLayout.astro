@@ -54,6 +54,7 @@ const runsUrl = getRunsUrl();
       <div class="lightbox-content">
         <button id="lightbox-close" class="lightbox-close" aria-label="Close image zoom">&times;</button>
         <img id="lightbox-img" src="" alt="Enlarged review evidence" />
+        <button id="lightbox-toggle" class="lightbox-toggle" type="button" hidden>Show before</button>
         <p id="lightbox-caption" class="lightbox-caption"></p>
       </div>
     </div>
@@ -174,6 +175,23 @@ const runsUrl = getRunsUrl();
         font-size: 0.9rem;
         text-align: center;
       }
+
+      .lightbox-toggle {
+        margin-top: 0.75rem;
+        padding: 0.45rem 0.85rem;
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        border-radius: var(--radius-sm);
+        background: rgba(15, 23, 42, 0.85);
+        color: #ffffff;
+        font: inherit;
+        font-size: 0.825rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .lightbox-toggle:hover {
+        background: rgba(30, 41, 59, 0.95);
+      }
     </style>
 
     <script>
@@ -182,12 +200,30 @@ const runsUrl = getRunsUrl();
         const modalImg = document.getElementById('lightbox-img') as HTMLImageElement;
         const modalCaption = document.getElementById('lightbox-caption');
         const closeBtn = document.getElementById('lightbox-close');
+        const toggleBtn = document.getElementById('lightbox-toggle') as HTMLButtonElement;
 
-        if (!modal || !modalImg || !modalCaption || !closeBtn) return;
+        if (!modal || !modalImg || !modalCaption || !closeBtn || !toggleBtn) return;
 
-        const openLightbox = (src: string, alt: string) => {
+        let beforeSrc = '';
+        let afterSrc = '';
+        let showingBefore = false;
+
+        const updateComparisonState = () => {
+          modalImg.src = showingBefore ? beforeSrc : afterSrc;
+          toggleBtn.textContent = showingBefore ? 'Show after' : 'Show before';
+          toggleBtn.setAttribute('aria-label', showingBefore ? 'Show after image' : 'Show before image');
+        };
+
+        const openLightbox = (src: string, alt: string, sourceImg: HTMLImageElement) => {
+          const beforeValue = sourceImg.dataset.before || '';
+          const afterValue = sourceImg.dataset.after || '';
+          beforeSrc = beforeValue ? new URL(beforeValue, document.baseURI).href : '';
+          afterSrc = afterValue ? new URL(afterValue, document.baseURI).href : '';
+          showingBefore = beforeSrc !== '' && src === beforeSrc;
           modalImg.src = src;
           modalCaption.textContent = alt || '';
+          toggleBtn.hidden = !beforeSrc || !afterSrc;
+          if (!toggleBtn.hidden) updateComparisonState();
           modal.classList.add('active');
           modal.setAttribute('aria-hidden', 'false');
         };
@@ -196,6 +232,9 @@ const runsUrl = getRunsUrl();
           modal.classList.remove('active');
           modal.setAttribute('aria-hidden', 'true');
           modalImg.src = '';
+          toggleBtn.hidden = true;
+          beforeSrc = '';
+          afterSrc = '';
         };
 
         document.addEventListener('click', (e) => {
@@ -203,8 +242,13 @@ const runsUrl = getRunsUrl();
           if (target && target.classList.contains('zoomable-image')) {
             const imgEl = target as HTMLImageElement;
             const fullSrc = imgEl.getAttribute('data-fullsrc') || imgEl.src;
-            openLightbox(fullSrc, imgEl.alt);
+            openLightbox(fullSrc, imgEl.alt, imgEl);
           }
+        });
+
+        toggleBtn.addEventListener('click', () => {
+          showingBefore = !showingBefore;
+          updateComparisonState();
         });
 
         closeBtn.addEventListener('click', closeLightbox);

@@ -39,12 +39,12 @@ const afterUrl = after ? getRunAssetUrl(runId, after) : '';
     <div class="view-slider active">
       <div class="slider-wrapper">
         <!-- Base image: AFTER -->
-        <img src={afterUrl} alt={`After: ${title}`} class="img-base zoomable-image" loading="lazy" />
+        <img src={afterUrl} alt={`After: ${title}`} class="img-base zoomable-image" loading="lazy" data-before={beforeUrl} data-after={afterUrl} />
         <span class="badge-label label-after">AFTER</span>
 
         <!-- Overlay image: BEFORE -->
         <div class="img-overlay">
-          <img src={beforeUrl} alt={`Before: ${title}`} class="img-top zoomable-image" loading="lazy" />
+          <img src={beforeUrl} alt={`Before: ${title}`} class="img-top zoomable-image" loading="lazy" data-before={beforeUrl} data-after={afterUrl} />
           <span class="badge-label label-before">BEFORE</span>
         </div>
 
@@ -60,11 +60,11 @@ const afterUrl = after ? getRunAssetUrl(runId, after) : '';
     <div class="view-side">
       <div class="side-item">
         <div class="badge-label label-before-inline">BEFORE</div>
-        <img src={beforeUrl} alt={`Before: ${title}`} class="side-img zoomable-image" loading="lazy" />
+        <img src={beforeUrl} alt={`Before: ${title}`} class="side-img zoomable-image" loading="lazy" data-before={beforeUrl} data-after={afterUrl} />
       </div>
       <div class="side-item">
         <div class="badge-label label-after-inline">AFTER</div>
-        <img src={afterUrl} alt={`After: ${title}`} class="side-img zoomable-image" loading="lazy" />
+        <img src={afterUrl} alt={`After: ${title}`} class="side-img zoomable-image" loading="lazy" data-before={beforeUrl} data-after={afterUrl} />
       </div>
     </div>
 
@@ -395,8 +395,6 @@ const afterUrl = after ? getRunAssetUrl(runId, after) : '';
             btnToggle.textContent = showingBefore ? '🔄 Toggle (Before)' : '🔄 Toggle (After)';
           }
         };
-
-        toggleImg.addEventListener('click', toggleState);
 
         const btnToggle = container.querySelector('.btn-mode[data-mode="toggle"]');
         btnToggle?.addEventListener('click', () => {
